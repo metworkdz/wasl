@@ -97,6 +97,13 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Service titles added to the design system, first pitch deck built
+- The user supplied `Wasl Titles` (Wasl Stay, Go, Box, Market; dark and white; SVG + PNG). Validated (valid XML, no text/image/font references, navy `#00293B` or white lettering + emerald book sign). Copied to `design-system/assets/ServiceTitles/` as `wasl-title-{stay,go,box,market}-{dark,white}.{svg,png}` with a `README.md` (what each service is, dark on light / white on `night`, sizes, rules: one title per page, same height when shown together, never recolour).
+- `design-system/assets/Services/README.md` now says that group is the earlier set (kept for Win and Wallet). `design-system/DESIGN_SYSTEM.md`: new "Service titles" paragraph in the Logo section and a "Service slides" rule in "Pitch deck and other supports".
+- Published design system artifact (https://claude.ai/artifact/HGH5ipKP8TqGfyJ4WPmqYT) updated: new `ServiceTitles` group with the 16 files, new READMEs. The upload service rejects Illustrator SVGs with an XML prolog, so the uploaded SVGs are copies with the prolog stripped (repo originals untouched).
+- **New artifact: Wasl pitch deck** (https://claude.ai/artifact/Nrgbvf4pcPY5yfeNWFzuWC, private), 9 slides in French, 16:9: cover, problem (80 000 students, 2 000 DA bourse, VTC 600 DA, hotel from 4 500 DA, Resto U waste 15 to 20 %), overview of the four titles (white, on `night`), one slide each for Stay / Go / Box / Market (dark title, what it is, who, how, cost to the student, app screenshot), what links them (verified students, trust level, Pièces, Bnat-Safe), demo link. Uses the design system tokens and the DM Sans web font (Satoshi cannot be served from a shared page, licence). Figures are the spec's estimates; stays stay free, baskets say "Payé par un partenaire", no revenue slide on purpose.
+- App code untouched (no `tsc`/build needed). Nothing pushed.
+
 ### 2026-12-16 — Released to production
 - On the user's explicit go: `update-2` fast-forwarded into `main` (`94c9140`) and pushed; Vercel auto-deployed production at https://wasl-virid.vercel.app (rounds 2 phases 1 to 5 + new room photos). Branch `update-2` still exists on GitHub (safe to delete).
 
