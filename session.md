@@ -106,6 +106,7 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 - **Home:** a wide banner "Trouve ton stage ou ton job étudiant" right **under the sponsor slides** (shows the open-offer count and 3 titles) plus a new **Emplois** quick-access circle (the row is now 6 on wide screens).
 - **Employer account** (demo persona `employeur`, "Atlas Numérique", in the account switcher; opening it lands on the jobs tab): console with counters, "Publier une offre" (`components/JobForm.tsx`), own offers with applicants (message each), Clôturer.
 - **Admin:** new section in the dashboard "Offres publiées pour des entreprises": the admin publishes on behalf of a company (`publishedBy: "wasl"`, shown on the offer as "publiée par Wasl pour le compte de…"). The fee is only stated as a paid service (price to be defined, none invented).
+- Mobile polish: the 3-way Trajets switch now fits on one line (label "Taxi"), seat chips no longer overflow in the propose sheet.
 - Fixed while testing: a store selector that returned a freshly filtered array made the admin panel loop (white screen); select the raw list and filter outside the selector.
 - Store: `jobs`, `jobApplications`, `savedJobsByPersona`, `toggleSaveJob`, `applyToJob`, `publishJob`, `closeJob`. Types `JobOffer`, `JobApplication`, `JobKind`, `Persona.isEmployer`. Saved demo state version 4. Reporting QR posters / email / database stay out of the app by decision (pitch deck only).
 

@@ -65,7 +65,7 @@ export function WaslGoTab() {
         onChange={setGoMode}
         options={[
           { key: "rides", label: "Covoiturage", icon: Car },
-          { key: "taxi", label: "Taxi partagé", icon: Users },
+          { key: "taxi", label: "Taxi", icon: Users },
           { key: "bus", label: "Bus & tram", icon: Bus },
         ]}
       />

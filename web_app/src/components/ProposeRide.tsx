@@ -81,7 +81,7 @@ export function ProposeRide({ onClose }: { onClose: () => void }) {
                 <legend className="mb-1.5 text-sm font-semibold text-ink">Places pour les étudiants</legend>
                 <div className="flex gap-2">
                   {[1, 2, 3, 4].map((n) => (
-                    <button key={n} type="button" onClick={() => setSeats(n)} aria-pressed={seats === n} className="w-chip flex-1 justify-center tabular-nums">
+                    <button key={n} type="button" onClick={() => setSeats(n)} aria-pressed={seats === n} className="w-chip min-w-0 flex-1 justify-center !px-0 tabular-nums">
                       {n}
                     </button>
                   ))}

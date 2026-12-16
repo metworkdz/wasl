@@ -188,9 +188,9 @@ export function ModeSwitch<T extends string>({
             aria-selected={on}
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(o.key)}
-            className={`relative z-10 flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[15px] font-semibold transition-colors duration-200 ${on ? "text-white" : "text-body hover:text-ink"}`}
+            className={`relative z-10 flex min-w-0 items-center justify-center rounded-full py-2.5 font-semibold whitespace-nowrap transition-colors duration-200 ${options.length > 2 ? "gap-1.5 px-1.5 text-[13px] sm:gap-2 sm:px-3 sm:text-[15px]" : "gap-2 px-4 text-[15px]"} ${on ? "text-white" : "text-body hover:text-ink"}`}
           >
-            {Icon && <Icon className="h-[18px] w-[18px]" />}
+            {Icon && <Icon className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]" />}
             {o.label}
             {o.badge ? <span className={`rounded-full px-1.5 text-xs tabular-nums ${on ? "bg-white/20" : "bg-sand-deep"}`}>{o.badge}</span> : null}
           </button>
