@@ -221,8 +221,6 @@ interface WaslState {
     targetMembers: 5 | 10;
     pickupSpot: string;
   }) => void;
-  etuBusReservations: Record<string, string[]>;
-  reserveEtuBus: (slotId: string, lineLabel: string, departureTime: string, routeLabel: string) => void;
 
   marketItems: MarketItem[];
   /** Returns false when the free monthly quota is used up (members without Wasl Plus). */
@@ -502,70 +500,6 @@ export const useWaslStore = create<WaslState>()(
   setBoxMode: (mode) => set({ boxMode: mode }),
   openWholesalePools: () => set({ activeTab: "waslbox", viewMode: "student", boxMode: "pools" }),
   wholesalePools: structuredClone(INITIAL_WHOLESALE_POOLS),
-  etuBusReservations: {},
-
-  reserveEtuBus: (slotId, lineLabel, departureTime, routeLabel) => {
-    const state = get();
-    const persona = state.personas[state.activePersonaId];
-    if (!persona || persona.isAdmin) return;
-    const list = state.etuBusReservations[slotId] ?? [];
-    const ticket: ClaimedTicket = {
-      id: `bus-qr-${Date.now()}`,
-      kind: "bus",
-      title: "Pass Bus ETU · Réservili",
-      subtitle: `${lineLabel} · départ ${departureTime}`,
-      qrPayload: `WASL-RESERVILI|${slotId}|${persona.id}|${departureTime}`,
-      amountPaidLabel: `0 DA · Pass ONOU · ${routeLabel}`,
-      badgeText: "Réservili ETU",
-      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    };
-    if (list.includes(persona.id)) {
-      set({ activeTicket: ticket });
-      return;
-    }
-
-    const dailyRoom = Math.max(0, DAILY_CAP - persona.dailyCoinsEarned);
-    const weeklyRoom = Math.max(0, WEEKLY_CAP - persona.weeklyCoinsEarned);
-    const grantedCoins = Math.min(5, dailyRoom, weeklyRoom);
-    const grantedXp = 5;
-
-    set((s) => ({
-      etuBusReservations: {
-        ...s.etuBusReservations,
-        [slotId]: [...list, persona.id],
-      },
-      personas: {
-        ...s.personas,
-        [persona.id]: {
-          ...persona,
-          xp: persona.xp + grantedXp,
-          coins: persona.coins + grantedCoins,
-          dailyCoinsEarned: persona.dailyCoinsEarned + grantedCoins,
-          weeklyCoinsEarned: persona.weeklyCoinsEarned + grantedCoins,
-          xpLedger: [
-            {
-              id: `xp-${Date.now()}`,
-              action: "etu_bus_reserve",
-              label: `Réservili ETU : ${routeLabel} (${departureTime})`,
-              xpDelta: grantedXp,
-              coinsDelta: grantedCoins,
-              peerId: slotId,
-              timestamp: new Date().toISOString(),
-            },
-            ...persona.xpLedger,
-          ],
-        },
-      },
-      activeTicket: ticket,
-    }));
-
-    get().pushToast({
-      title: `Place ETU réservée (${departureTime})`,
-      detail: `Pass Réservili prêt · +${grantedCoins} pièces et +${grantedXp} points.`,
-      tone: "mint",
-    });
-  },
-
   joinWholesalePool: (poolId, contributionDa) => {
     const state = get();
     const persona = state.personas[state.activePersonaId];
@@ -2044,14 +1978,12 @@ export const useWaslStore = create<WaslState>()(
         studentsRedirectedToday: s.studentsRedirectedToday,
         wastePreventedDaToday: s.wastePreventedDaToday,
         wholesalePools: s.wholesalePools,
-        etuBusReservations: s.etuBusReservations,
       }),
       merge: (persistedState, currentState) => {
         const persisted = (persistedState ?? {}) as Partial<WaslState>;
         return {
           ...currentState,
           ...persisted,
-          etuBusReservations: persisted.etuBusReservations ?? {},
           wholesalePools:
             persisted.wholesalePools && persisted.wholesalePools.length > 0
               ? persisted.wholesalePools

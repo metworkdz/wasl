@@ -1,6 +1,5 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpDown, Bus, Check, Clock, MapPin, QrCode, Repeat, Ticket, Wallet } from "lucide-react";
-import { useWaslStore } from "../store/useWaslStore";
+import { ArrowUpDown, Bus, Clock, MapPin, Repeat, Wallet } from "lucide-react";
 import {
   BUS_LINES,
   STATION_OPTIONS,
@@ -18,17 +17,7 @@ function defaultStation(match: string, fallbackIndex: number): string {
   return hit?.id ?? STATION_OPTIONS[fallbackIndex]?.id ?? "";
 }
 
-const ETU_SLOTS = [
-  { id: "0745", time: "07:45", baseSeats: 36, cap: 45, label: "Matin cours" },
-  { id: "1145", time: "11:45", baseSeats: 41, cap: 45, label: "Sortie midi" },
-  { id: "1605", time: "16:05", baseSeats: 43, cap: 45, label: "Heure de pointe" },
-  { id: "1730", time: "17:30", baseSeats: 29, cap: 45, label: "Fin d’après-midi" },
-];
-
 export function BusView() {
-  const activePersonaId = useWaslStore((s) => s.activePersonaId);
-  const etuBusReservations = useWaslStore((s) => s.etuBusReservations);
-  const reserveEtuBus = useWaslStore((s) => s.reserveEtuBus);
   const [buses, setBuses] = useState<LiveBus[]>(() => seedLiveBuses());
   const [from, setFrom] = useState(() => defaultStation("belgaïd", 0));
   const [to, setTo] = useState(() => defaultStation("usto", 1));
@@ -81,95 +70,6 @@ export function BusView() {
 
   return (
     <div className="space-y-5">
-      {/* Réservili ETU Bus seat booking (Top priority) */}
-      <section className="w-card space-y-4 p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-2.5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-go-soft text-go-deep">
-              <Ticket className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="text-base font-bold text-ink">Réservili · Bus ETU</h2>
-              <p className="truncate text-xs text-muted">
-                {stationById(from)?.name} → {stationById(to)?.name}
-              </p>
-            </div>
-          </div>
-          <span className="shrink-0 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-bold tabular-nums text-leaf-deep">
-            0 DA · Pass ONOU
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {ETU_SLOTS.map((slot) => {
-            const slotKey = `${from}__${to}__${slot.id}`;
-            const extraCount = (etuBusReservations[slotKey] ?? []).length;
-            const joined = (etuBusReservations[slotKey] ?? []).includes(activePersonaId);
-            const occupied = Math.min(slot.cap, slot.baseSeats + extraCount);
-            const remaining = Math.max(0, slot.cap - occupied);
-            const fillPct = Math.round((occupied / slot.cap) * 100);
-            const nearlyFull = remaining > 0 && remaining <= 5;
-            const routeName = `${stationById(from)?.name ?? "Départ"} → ${stationById(to)?.name ?? "Arrivée"}`;
-            const lineTitle = selected?.legs[0] ? `Bus ETU · Ligne ${selected.legs[0].lineCode}` : "Navette ETU Campus";
-
-            return (
-              <div key={slot.id} className="rounded-2xl bg-sand p-3.5">
-                <div className="flex items-center justify-between gap-2.5">
-                  <div className="min-w-0">
-                    <p className="text-base font-bold tabular-nums text-ink">
-                      {slot.time}
-                      <span className="ml-1.5 text-xs font-medium text-muted">· {slot.label}</span>
-                    </p>
-                    <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs tabular-nums">
-                      <span
-                        className={
-                          remaining === 0
-                            ? "font-bold text-alert"
-                            : nearlyFull
-                              ? "font-bold text-gold-deep"
-                              : "font-semibold text-body"
-                        }
-                      >
-                        {remaining > 0 ? `${remaining} place${remaining > 1 ? "s" : ""} libre${remaining > 1 ? "s" : ""}` : "Complet"}
-                      </span>
-                      <span className="text-muted">· {occupied}/{slot.cap}</span>
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={!joined && remaining === 0}
-                    onClick={() => reserveEtuBus(slotKey, lineTitle, slot.time, routeName)}
-                    className={`w-btn shrink-0 px-3.5 py-2 text-xs ${
-                      joined ? "bg-leaf-soft text-leaf-deep" : "w-btn-primary"
-                    }`}
-                  >
-                    {joined ? (
-                      <>
-                        <QrCode className="h-3.5 w-3.5" /> Pass prêt
-                      </>
-                    ) : remaining === 0 ? (
-                      "Complet"
-                    ) : (
-                      <>
-                        <Check className="h-3.5 w-3.5" /> Réservili
-                      </>
-                    )}
-                  </button>
-                </div>
-                <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-sand-deep">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      remaining === 0 ? "bg-alert" : nearlyFull ? "bg-sun" : "bg-brand"
-                    }`}
-                    style={{ width: `${fillPct}%` }}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
       {/* Trip planner */}
       <section className="w-card p-4 sm:p-5">
         <div className="mb-3 flex items-center gap-2">

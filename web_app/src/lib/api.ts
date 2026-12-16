@@ -345,7 +345,7 @@ export async function sendAdvisorChat(
       return {
         online: false,
         data: {
-          reply: `بميزانية ${budgetDa.toLocaleString("fr-FR")} دج: تفادى الـ VTC (600 دج). استعمل Bus ETU بـ Réservili (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج باش توفر حتى 1 800 دج فالشهر.`,
+          reply: `بميزانية ${budgetDa.toLocaleString("fr-FR")} دج: تفادى الـ VTC (600 دج). استعمل Bus ETU (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج باش توفر حتى 1 800 دج فالشهر.`,
           suggested_tab: "waslgo",
           cta_label: "Voir Bus ETU & Trajets",
           model: "Wasl Éco (hors ligne)",
