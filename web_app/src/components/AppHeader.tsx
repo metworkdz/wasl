@@ -75,10 +75,7 @@ export function AppHeader() {
 
   return (
     <>
-      <div className="bg-night px-4 py-1.5 text-center text-xs text-white">
-        Prototype Bootcamp 1.0 Campus Reboot. <span className="text-[#6ee7b7]">Toutes les données sont des exemples.</span>
-      </div>
-      <header className="sticky top-0 z-[1000] border-b border-line bg-white/95 backdrop-blur">
+      <header className="relative z-[1000] shrink-0 border-b border-line bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-6">
           <button type="button" onClick={() => go("home")} aria-label="Accueil Wasl" className="shrink-0">
             <Logo hopKey={viewMode === "admin" ? "admin" : activeTab} />

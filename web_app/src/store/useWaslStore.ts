@@ -574,7 +574,6 @@ export const useWaslStore = create<WaslState>()(
   },
   setActiveTab: (tab) => {
     set({ activeTab: tab, viewMode: "student" });
-    window.scrollTo({ top: 0 });
   },
   setQuery: (query) => set({ query }),
   // Favourites belong to each demo account; `favorites` mirrors the active account's list.

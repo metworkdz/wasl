@@ -3,6 +3,9 @@ import type { CSSProperties } from "react";
 import { AppHeader } from "./components/AppHeader";
 import { BottomDock } from "./components/BottomDock";
 import { HomeTab } from "./components/HomeTab";
+import { PageShell } from "./components/PageShell";
+import { PagerView } from "./components/PagerView";
+import { DOCK_TABS } from "./lib/tabs";
 import { useBadgeUnlockToasts } from "./lib/useBadgeUnlockToasts";
 import { TicketQrModal } from "./components/TicketQrModal";
 import { useWaslStore } from "./store/useWaslStore";
@@ -75,39 +78,57 @@ export default function App() {
     prevTab.current = activeTab;
   }
 
+  const swipeable = viewMode === "student" && DOCK_TABS.includes(activeTab);
+
+  // The five menu pages live side by side in the swipe strip; the other pages are shown alone.
+  const renderDockPage = (tab: TabKey) => {
+    switch (tab) {
+      case "home":
+        return <HomeTab />;
+      case "waslstay":
+        return <WaslStayTab />;
+      case "waslgo":
+        return <WaslGoTab />;
+      case "waslbox":
+        return <WaslBoxTab />;
+      default:
+        return <MarketplaceTab />;
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-white text-ink">
+    <div className="flex h-dvh flex-col overflow-hidden bg-white text-ink">
       <AppHeader />
 
-      <main className="mx-auto w-full max-w-6xl px-4 pt-6 pb-36 lg:px-6 lg:pt-8">
-        <div key={pageKey} className="w-page" style={{ "--w-dir": direction.current } as CSSProperties}>
-        <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
-        {viewMode === "admin" ? (
-          <AdminDashboardPanel />
+      <div className="min-h-0 flex-1">
+        {swipeable ? (
+          <main className="h-full">
+            <PagerView render={renderDockPage} />
+          </main>
         ) : (
-          <>
-            {activeTab === "home" && <HomeTab />}
-            {activeTab === "profile" && <ProfileTab />}
-            {activeTab === "progress" && <ProgressTab />}
-            {activeTab === "plus" && <PlusTab />}
-            {activeTab === "waslgo" && <WaslGoTab />}
-            {activeTab === "waslbox" && <WaslBoxTab />}
-            {activeTab === "waslstay" && <WaslStayTab />}
-            {activeTab === "waslwallet" && <WaslWalletView />}
-            {activeTab === "market" && <MarketplaceTab />}
-            {activeTab === "messages" && <MessagesTab />}
-            {activeTab === "coins" && <CoinsTab />}
-            {activeTab === "lacite" && <LaCiteView />}
-          </>
+          <main key={pageKey} data-scroll className="h-full overflow-y-auto">
+            <PageShell>
+              <div className="w-page" style={{ "--w-dir": direction.current } as CSSProperties}>
+                <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+                  {viewMode === "admin" ? (
+                    <AdminDashboardPanel />
+                  ) : (
+                    <>
+                      {activeTab === "profile" && <ProfileTab />}
+                      {activeTab === "progress" && <ProgressTab />}
+                      {activeTab === "plus" && <PlusTab />}
+                      {activeTab === "waslwallet" && <WaslWalletView />}
+                      {activeTab === "messages" && <MessagesTab />}
+                      {activeTab === "coins" && <CoinsTab />}
+                      {activeTab === "lacite" && <LaCiteView />}
+                    </>
+                  )}
+                </Suspense>
+              </div>
+            </PageShell>
+          </main>
         )}
-        </Suspense>
-        </div>
-
-        <footer className="mt-16 flex flex-wrap justify-between gap-2 border-t border-line pt-6 text-xs text-muted">
-          <span>Wasl est un prototype réalisé pendant le Bootcamp 1.0 Campus Reboot, USTO-MB.</span>
-          <span>Oran, 2026</span>
-        </footer>
-      </main>
+      </div>
 
       {viewMode === "student" && <BottomDock />}
 

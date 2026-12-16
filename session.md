@@ -38,7 +38,8 @@ Running log of every change Claude Code makes to this project. **Read this first
 ### Key files (web_app/src)
 | File | Role |
 | :--- | :--- |
-| `App.tsx` | Shell: header, page switch, bottom dock, toasts, badge-unlock hook |
+| `App.tsx` | Shell: `h-dvh` column (header + scrolling content), swipe strip for the 5 menu pages, single pages for the rest, bottom dock, toasts, badge-unlock hook |
+| `components/PagerView.tsx`, `PageShell.tsx`, `lib/tabs.ts` | Horizontal scroll-snap strip of the 5 menu pages (swipe, dock sync, arrow keys, inert inactive pages); shared banner + column + footer; `DOCK_TABS` |
 | `store/useWaslStore.ts` | All state and actions (Zustand), French toast text |
 | `types/wasl.ts` | Types. `TabKey` = home, profile, progress, plus, waslgo, waslbox, waslstay, waslwallet, market, coins, messages, lacite. Also `AppSettings`, `MarketPack`, `Persona.plus` |
 | `data/catalog.ts` | Stay features (search tags), endless-feed stay generator, packs, Wasl Plus price/benefits/partners, sponsor slides. Add a Plus partner = add one entry to `PLUS_PARTNERS` |
@@ -92,6 +93,12 @@ Running log of every change Claude Code makes to this project. **Read this first
 ---
 
 ## Log
+
+### 2026-12-16 — Phase 3 (round 2): swipe between the five menu pages
+- **Swipe strip.** Accueil, Séjours, Trajets, Paniers and Marketplace now sit side by side in a horizontal scroll-snap strip (`components/PagerView.tsx`): swipe or scroll sideways to move between them, like the reference artifact. Each page scrolls up/down on its own and keeps its place when you leave and come back. Inactive pages are `inert`. Tapping the bottom menu scrolls the strip (smooth, instant under reduced motion); swiping updates the menu (`setActiveTab`, store stays the source of truth). A "menu-driven move" flag stops the scroll events of that animation from being read as a swipe (ends on `scrollend`/stillness). Left/right arrow keys change page unless typing in a field or a dialog is open. Pages mount lazily (shown + neighbours now, the rest when idle); resize keeps the shown page aligned.
+- **Layout change.** The app is now an `h-dvh` column: header (`shrink-0`, no longer sticky) + a content area. The window no longer scrolls; each page scrolls inside a `data-scroll` container. The demo banner moved from the header into `components/PageShell.tsx` (banner + centred column + footer), so it scrolls with the page. Header pages (Messages, Pièces, Profil, Progression, Plus, Wallet, La Cité) and the admin view stay single full-screen pages without swiping (`App.tsx`). `lib/tabs.ts` holds `DOCK_TABS`.
+- **Side fixes.** `store/useWaslStore.ts` `setActiveTab` no longer calls `window.scrollTo` (each page keeps its own scroll). Séjours endless feed: `IntersectionObserver` now uses the page's `data-scroll` container as root. `index.css`: `.w-strip` (no scrollbar, no overscroll chaining). Pages open from another tab (a Home stay card → Séjours sheet) still work.
+- **Checked in the browser** at 375 and 1280 px: dock tap, wheel scroll, smooth/rapid taps, arrow keys (blocked in search field and when a dialog is open), per-page scroll kept, endless feed loads more, Voyageur/Hôte switch inside the pane, Home stay card opens the Séjours sheet, header pages and admin view, no broken images. `npx tsc -b` and `npm run build` pass. Work is on branch `update-2` (not pushed).
 
 ### 2026-12-16 — Phase 2 (round 2): white W on the green icon
 - **W is now white** (`#FFFFFF`), tile `#10B981` and orange dot unchanged, all other lettering stays navy `#00293B`: `web_app/public/brand/wasl-icon.svg` (this is the favicon), `wasl-logo.svg` and `wasl-wordmark.svg` (the W path `M106.87,118.372…`; the wordmark's tile is outside its viewBox, changed for consistency), and `WaslMark` in `components/Brand.tsx` (animated header mark). Not changed: service logos (`wasl-stay/go/box/win/wallet`), `wasl-stacked.svg` (no tile), `wasl-logo-white.svg` (already white W). Home's decorative green `MARK_W` stays.

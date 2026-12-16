@@ -444,6 +444,15 @@ body {
 .w-page > * > *:nth-child(5) { animation-delay: 200ms; }
 .w-page > * > *:nth-child(n + 6) { animation-delay: 240ms; }
 
+/* Swipe strip of the five menu pages: no scrollbar of its own, and no browser "back" swipe from its edges. */
+.w-strip {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.w-strip::-webkit-scrollbar {
+  display: none;
+}
+
 /* The orange dot of the logo hops each time you change page. */
 @keyframes w-dot-hop {
   0% { transform: translate(0, 0) scale(1); }

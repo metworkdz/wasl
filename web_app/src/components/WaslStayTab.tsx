@@ -105,7 +105,7 @@ export function WaslStayTab() {
       io.current?.disconnect();
       io.current = null;
       if (!el) return;
-      io.current = new IntersectionObserver((entries) => entries[0].isIntersecting && loadMoreStays(), { rootMargin: "600px" });
+      io.current = new IntersectionObserver((entries) => entries[0].isIntersecting && loadMoreStays(), { root: el.closest<HTMLElement>("[data-scroll]"), rootMargin: "600px" });
       io.current.observe(el);
     },
     [loadMoreStays],
