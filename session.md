@@ -101,6 +101,14 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Phase 0 and loading experience (web app)
+- **Wasl Plus price 1 500 DA / month** (`PLUS_PRICE_DA`, Profile and Coins banners, type comment). Perks list now starts with unlimited featured listings and the gold "+" next to the seller's name.
+- **Marketplace: 0 % fee, free quota.** Members without Plus can publish **2 listings per calendar month** (`FREE_LISTINGS_PER_MONTH`, `countListingsThisMonth`, `addMarketItem` now returns false when the quota is used and toasts a Plus invitation). Plus members: unlimited. Plus sellers (real demo accounts, plus 3 seeded sellers via `plusSeller`) get a gold "+" (`PlusMark`) next to their name on cards and in the detail sheet, an "À la une" tag, and come first in the buy list. The sell form shows the remaining free listings. No transaction fee anywhere (sales stay cash, hand to hand).
+- **Stays: no more family hosts.** Removed the "Famille d'accueil" filter, the "Chez l'habitant" host type, family wording in seed stays (`stay-301` is now "Chambre en colocation étudiante", features without `family`) in `web_app/src/data/*` and `ml_engine/oran_seed.json`. Only students (and the existing alumna room) host; public hosting goes in the scaling plan. The Budget coach "Famille" living mode (a student living with their family) is unrelated and kept.
+- **Pull to refresh** (`components/PullToRefresh.tsx`, wired in `App.tsx` and `PagerView.tsx`): pulling down on any page at its top shows a card (Wasl "W" icon, then the animated Wasl loading icon) and, past 72 px, reloads the page content (remount, so data is fetched again). Touch only; sideways swipes between menu pages still work.
+- **Opening animation:** the splash now starts its timer when the animation file has loaded and stays 2.5 s (was 1.45 s, which cut the logo drawing at about 1.5 s); once per browser session.
+- Saved demo state version bumped to 2 (seed changed). `tsc` and `npm run build` pass. Nothing pushed.
+
 ### 2026-12-16 — AI coach and ML backend hosted online (second Vercel project) and wired to the site
 - **Architecture:** the FastAPI backend (`ml_engine/`) is now its own Vercel project **`wasl-api`** (root = `ml_engine`, Python 3.12, https://wasl-api-nine.vercel.app). The site project `wasl` proxies `/api/*` to it with a rewrite in `web_app/vercel.json`, so the browser only talks to the site's own domain (CSP `connect-src 'self'` unchanged, no CORS needed). `VITE_API_BASE=https://wasl.metwork.dz` is set in the `wasl` project's Production env (local dev keeps `http://127.0.0.1:8000` in `.env.local`).
 - **Secrets:** `OPENDUNES_API_KEY` / `OPENDUNES_MODEL` live only in the `wasl-api` project (Production, secret). Removed from the static `wasl` project where they were useless. Deployment protection is off on `wasl-api` (the API must be public); it is read-only apart from the rate-limited chat.

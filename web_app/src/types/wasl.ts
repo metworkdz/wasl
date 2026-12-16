@@ -48,7 +48,7 @@ export interface Persona {
   daysSinceBourse: number;
   isAdmin: boolean;
   xpLedger: XpLedgerEntry[];
-  /** Wasl Plus subscription (1 900 DA / month). Null when not subscribed. */
+  /** Wasl Plus subscription (1 500 DA / month). Null when not subscribed. */
   plus?: { since: string; passCode: string } | null;
 }
 
@@ -76,6 +76,12 @@ export interface MarketItem {
   description: string;
   photos: string[];
   sold?: boolean;
+  /** When the listing was published (ms). Used for the monthly free-listing quota. */
+  postedAt?: number;
+  /** Wasl Plus sellers: shown first, with an "À la une" tag. */
+  featured?: boolean;
+  /** Demo sellers who are Plus members (real personas are read from their account). */
+  plusSeller?: boolean;
 }
 
 /** A buyer's price proposal for a listing. The seller accepts or declines it. */

@@ -316,7 +316,7 @@ export function ProfileTab() {
           <Crown className="h-8 w-8 shrink-0 text-plus" />
           <span className="flex-1">
             <span className="block font-bold">Passe à Wasl Plus</span>
-            <span className="block text-sm text-[#cfdbe1]">1 900 DA / mois · réductions partenaires et pass QR</span>
+            <span className="block text-sm text-[#cfdbe1]">1 500 DA / mois · annonces illimitées, réductions partenaires et pass QR</span>
           </span>
           <span className="w-plus-badge">Découvrir</span>
         </button>

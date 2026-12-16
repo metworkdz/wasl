@@ -33,3 +33,5 @@ venv/
 # Env files saved without the leading dot (e.g. env.local.txt)
 env.local*
 **/env.local*
+.vercel
+.env*

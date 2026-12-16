@@ -10,7 +10,7 @@ import { PageShell } from "./PageShell";
  * strip, and tapping it scrolls the strip. Pages that are not shown are `inert` (skipped by keyboard and
  * screen readers).
  */
-export function PagerView({ render }: { render: (tab: TabKey) => ReactNode }) {
+export function PagerView({ render, refreshKey = 0 }: { render: (tab: TabKey) => ReactNode; refreshKey?: number }) {
   const activeTab = useWaslStore((s) => s.activeTab);
   const setActiveTab = useWaslStore((s) => s.setActiveTab);
   const reduceSetting = useWaslStore((s) => s.settings.reduceMotion);
@@ -129,7 +129,7 @@ export function PagerView({ render }: { render: (tab: TabKey) => ReactNode }) {
         >
           {mounted.has(key) && (
             <PageShell>
-              <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>{render(key)}</Suspense>
+              <Suspense key={refreshKey} fallback={<div className="min-h-[60vh]" aria-busy="true" />}>{render(key)}</Suspense>
             </PageShell>
           )}
         </section>

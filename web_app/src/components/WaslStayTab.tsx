@@ -21,7 +21,6 @@ import {
   SlidersHorizontal,
   Star,
   UserCheck,
-  Users,
   Wifi,
   X,
 } from "lucide-react";
@@ -45,7 +44,6 @@ const FEATURE_ICON: Record<string, typeof Wifi> = {
   private: DoorClosed,
   transport: Bus,
   quiet: BookOpen,
-  family: Users,
   wifi: Wifi,
   kitchen: ChefHat,
   accessible: Accessibility,

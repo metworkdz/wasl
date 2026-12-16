@@ -4,14 +4,14 @@ import type { WaslStayHost } from "../types/wasl";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Eleven photos of student rooms in Algeria (dorms, shared flats, studios, rooms in family homes). */
+/** Eleven photos of student rooms in Algeria (dorms, shared flats, studios, student shared flats). */
 export const STAY_POOL_SIZE = 11;
 const stayShot = (i: number) => `/photos/stays/r${pad((((i % STAY_POOL_SIZE) + STAY_POOL_SIZE) % STAY_POOL_SIZE) + 1)}.jpg`;
 
-// Pool order: r01 family room, r02 balcony room, r03 desk by the window, r04 alumni annex, r05 women’s dorm,
+// Pool order: r01 student room, r02 balcony room, r03 desk by the window, r04 alumni annex, r05 women’s dorm,
 // r06 dorm room, r07 Es-Sénia studio, r08 Belgaïd residence, r09 shared room, r10 evening lamp, r11 three-bed dorm. New file names (r..) so the one-year browser cache never serves the old photos.
 const SEED_STAY_SHOTS: Record<string, number[]> = {
-  "stay-301": [1, 2, 3], // Chambre chez une famille
+  "stay-301": [1, 2, 3], // Chambre en colocation étudiante
   "stay-302": [4, 5, 6], // Chambre solidaire d’ancienne
   "stay-303": [7, 8, 9], // Studio indépendant
   "stay-304": [10, 3, 7], // Chambre calme pour réviser

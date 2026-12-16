@@ -360,7 +360,7 @@ function PlusBanner() {
     <button type="button" onClick={() => setActiveTab("plus")} className="w-plus-card w-raise flex w-full items-center gap-4 rounded-3xl p-5 text-left">
       <Crown className="h-8 w-8 shrink-0 text-plus" />
       <span className="flex-1">
-        <span className="block font-bold">{persona.plus ? "Tes réductions Wasl Plus" : "Wasl Plus · 1 900 DA / mois"}</span>
+        <span className="block font-bold">{persona.plus ? "Tes réductions Wasl Plus" : "Wasl Plus · 1 500 DA / mois"}</span>
         <span className="block text-sm text-[#cfdbe1]">−15 % chez Yassir, −10 % chez Volz, hôtels et restaurants partenaires.</span>
       </span>
       <span className="w-plus-badge">{persona.plus ? "Ouvrir" : "Découvrir"}</span>

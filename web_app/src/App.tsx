@@ -4,6 +4,7 @@ import { AppHeader } from "./components/AppHeader";
 import { BottomDock } from "./components/BottomDock";
 import { HomeTab } from "./components/HomeTab";
 import { PageShell } from "./components/PageShell";
+import { PullIndicator, usePullToRefresh } from "./components/PullToRefresh";
 import { PagerView } from "./components/PagerView";
 import { DOCK_TABS } from "./lib/tabs";
 import { useBadgeUnlockToasts } from "./lib/useBadgeUnlockToasts";
@@ -55,6 +56,9 @@ function usePrefetchPages() {
 // the side of the tab you moved towards.
 const TAB_ORDER: TabKey[] = ["home", "waslstay", "waslgo", "waslbox", "market", "messages", "profile", "progress", "coins", "plus", "pools", "budget", "lacite"];
 
+/** How long the opening animation stays after it has loaded (ms): the logo draws in about 1.5 s, then holds. */
+const SPLASH_MS = 2500;
+
 export default function App() {
   const activeTab = useWaslStore((s) => s.activeTab);
   const viewMode = useWaslStore((s) => s.viewMode);
@@ -79,6 +83,8 @@ export default function App() {
       setShowSplash(false);
       return;
     }
+    // Safety net if the animation file is slow to load; normally the timer starts when the image is ready
+    // (see onLoad below), so the whole logo animation plays from its first frame.
     const timer = window.setTimeout(() => {
       try {
         window.sessionStorage.setItem("wasl_splash_seen", "1");
@@ -86,9 +92,21 @@ export default function App() {
         // ignore
       }
       setShowSplash(false);
-    }, 1450);
+    }, 6000);
     return () => window.clearTimeout(timer);
   }, [showSplash, settings.reduceMotion]);
+
+  const splashTimer = useRef(0);
+  const startSplashTimer = () => {
+    window.clearTimeout(splashTimer.current);
+    // The logo is drawn in about 1.5 s; keep it on screen about a second longer so it is seen in full.
+    splashTimer.current = window.setTimeout(dismissSplashRef.current, SPLASH_MS);
+  };
+  const dismissSplashRef = useRef(() => {});
+
+  // Pull down on a page to refresh it (remounts the page so it loads its data again).
+  const [refreshNonce, setRefreshNonce] = useState(0);
+  const { pull, refreshing } = usePullToRefresh(() => setRefreshNonce((n) => n + 1), !showSplash);
 
   const dismissSplash = () => {
     try {
@@ -105,6 +123,7 @@ export default function App() {
     html.toggle("w-reduce-motion", settings.reduceMotion);
   }, [settings.largeText, settings.highContrast, settings.reduceMotion]);
 
+  dismissSplashRef.current = dismissSplash;
   const pageKey = viewMode === "admin" ? "admin" : activeTab;
   const prevTab = useRef<TabKey>(activeTab);
   const direction = useRef(1);
@@ -135,13 +154,14 @@ export default function App() {
     <div className="flex h-dvh flex-col overflow-hidden bg-white text-ink">
       <AppHeader />
 
-      <div className="min-h-0 flex-1">
+      <div className="relative min-h-0 flex-1">
+        <PullIndicator pull={pull} refreshing={refreshing} />
         {swipeable ? (
           <main className="h-full">
-            <PagerView render={renderDockPage} />
+            <PagerView render={renderDockPage} refreshKey={refreshNonce} />
           </main>
         ) : (
-          <main key={pageKey} data-scroll className="h-full overflow-y-auto">
+          <main key={`${pageKey}-${refreshNonce}`} data-scroll className="h-full overflow-y-auto overscroll-y-contain">
             <PageShell>
               <div className="w-page" style={{ "--w-dir": direction.current } as CSSProperties}>
                 <Suspense
@@ -199,7 +219,7 @@ export default function App() {
           onKeyDown={(e) => e.key === "Escape" && dismissSplash()}
           aria-label="Bienvenue sur Wasl"
         >
-          <img src="/brand/animated/splash.gif" alt="Wasl" className="h-44 w-auto sm:h-52" />
+          <img src="/brand/animated/splash.gif" alt="Wasl" onLoad={startSplashTimer} className="h-44 w-auto sm:h-52" />
         </div>
       )}
     </div>

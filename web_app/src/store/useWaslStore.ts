@@ -3,7 +3,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import rawSeed from "../data/oran_seed.json";
 import { triggerBusSaturationScore } from "../lib/api";
 import type { ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
-import { PACKS, generateStays } from "../data/catalog";
+import { FREE_LISTINGS_PER_MONTH, PACKS, generateStays } from "../data/catalog";
 import { MARKET_SEED, OFFER_SEED } from "../data/market";
 import { HOST_SEED, HOST_SEED_RATING, STAY_REQUEST_SEED, buildHostStay, hostDisplayName } from "../data/hosting";
 
@@ -138,7 +138,7 @@ const SEED_THREADS: Record<string, ChatThread[]> = {
     {
       id: "th-khadija",
       contact: "Khadija",
-      context: { kind: "stay", title: "Chambre chez une famille", refId: "stay-301" },
+      context: { kind: "stay", title: "Chambre en colocation étudiante", refId: "stay-301" },
       unread: 0,
       messages: [
         msg("c1", "me", "Bonjour, la chambre est libre pour les examens de janvier ?", 1500),
@@ -156,6 +156,13 @@ const SEED_THREADS: Record<string, ChatThread[]> = {
     },
   ],
 };
+
+/** How many listings this account published during the current calendar month (seed items carry no date and do not count). */
+export function countListingsThisMonth(items: MarketItem[], ownerId: string, now = Date.now()): number {
+  const d = new Date(now);
+  const start = new Date(d.getFullYear(), d.getMonth(), 1).getTime();
+  return items.filter((m) => m.ownerId === ownerId && (m.postedAt ?? 0) >= start).length;
+}
 
 export function computeLaw0113Cap(distanceKm: number, fuelCostPerKm: number, occupants: number): number {
   return Math.floor((distanceKm * fuelCostPerKm * 0.85) / Math.max(1, occupants));
@@ -200,7 +207,8 @@ interface WaslState {
   reserveEtuBus: (slotId: string, lineLabel: string, departureTime: string, routeLabel: string) => void;
 
   marketItems: MarketItem[];
-  addMarketItem: (input: Omit<MarketItem, "id" | "sellerName" | "ownerId" | "postedLabel">) => void;
+  /** Returns false when the free monthly quota is used up (members without Wasl Plus). */
+  addMarketItem: (input: Omit<MarketItem, "id" | "sellerName" | "ownerId" | "postedLabel" | "postedAt" | "featured">) => boolean;
   removeMarketItem: (id: string) => void;
   markItemSold: (id: string) => void;
   hostListings: Record<string, HostListing>;
@@ -388,7 +396,7 @@ const INITIAL_WHOLESALE_POOLS: WholesalePool[] = [
 // The demo keeps what you did (offers, messages, listings, favourites) in this browser only, so a reload does not wipe it.
 // Nothing is sent anywhere. Bump the version when the seed data changes shape: old saves are then ignored.
 const STORAGE_KEY = "wasl-demo";
-const STORAGE_VERSION = 1;
+const STORAGE_VERSION = 2;
 
 const safeStorage = createJSONStorage<unknown>(() => {
   try {
@@ -702,16 +710,28 @@ export const useWaslStore = create<WaslState>()(
 
   addMarketItem: (input) => {
     const persona = get().personas[get().activePersonaId];
-    if (!persona || persona.isAdmin) return;
+    if (!persona || persona.isAdmin) return false;
+    // Without Wasl Plus: 2 free listings per month. Plus: unlimited, and listings are featured.
+    if (!persona.plus && countListingsThisMonth(get().marketItems, persona.id) >= FREE_LISTINGS_PER_MONTH) {
+      get().pushToast({
+        title: `${FREE_LISTINGS_PER_MONTH} annonces gratuites ce mois-ci`,
+        detail: "Passe à Wasl Plus pour publier sans limite et passer à la une.",
+        tone: "gold",
+      });
+      return false;
+    }
     const item: MarketItem = {
       ...input,
       id: `mk-u${Date.now()}`,
       sellerName: persona.name.split(" ")[0],
       ownerId: persona.id,
       postedLabel: "à l’instant",
+      postedAt: Date.now(),
+      featured: Boolean(persona.plus),
     };
     set((s) => ({ marketItems: [item, ...s.marketItems] }));
     get().pushToast({ title: "Annonce publiée", detail: `${item.title} est visible par tous les étudiants vérifiés.`, tone: "mint" });
+    return true;
   },
   removeMarketItem: (id) => {
     set((s) => ({ marketItems: s.marketItems.filter((m) => m.id !== id), marketOffers: s.marketOffers.filter((o) => o.itemId !== id) }));
@@ -896,7 +916,7 @@ export const useWaslStore = create<WaslState>()(
     get().pushToast({ title: `${pack.title} obtenu`, detail: "Montre le code chez chaque partenaire du pack.", tone: "gold" });
   },
 
-  // Demo only: no payment is taken here. In production the 1 900 DA / month go through the payment provider.
+  // Demo only: no payment is taken here. In production the 1 500 DA / month go through the payment provider.
   subscribePlus: () => {
     const persona = get().personas[get().activePersonaId];
     if (!persona || persona.isAdmin || persona.plus) return;

@@ -381,9 +381,9 @@
   "waslStays": [
     {
       "id": "stay-301",
-      "title": "Chambre chez une famille",
+      "title": "Chambre en colocation étudiante",
       "hostName": "Khadija",
-      "legalCategory": "Chez l'habitant, déclaré",
+      "legalCategory": "Colocation étudiante, déclarée",
       "pricePerNightDa": 0,
       "hotelBaselineDa": 6500,
       "bnatSafeVerified": true,
@@ -395,7 +395,7 @@
       "hostRating": 4.9,
       "hostReviews": 14,
       "safetyChecklist": [
-        "Pièce d’identité et titre de propriété vérifiés",
+        "Carte étudiante et justificatif de résidence vérifiés",
         "Verrou de chambre et grilles aux fenêtres",
         "Chemin éclairé jusqu’au tram",
         "Contrat de séjour numérique, déclaration fiscale prête"
@@ -405,13 +405,12 @@
       "features": [
         "bnat",
         "verified",
-        "family",
         "private",
         "transport",
         "toprated",
         "wifi"
       ],
-      "description": "Une chambre lumineuse chez une famille, à deux pas des transports.",
+      "description": "Une chambre lumineuse chez des étudiants vérifiés, à deux pas des transports.",
       "rooms": "1 lit · salle de bain partagée",
       "art": [
         [
@@ -455,7 +454,6 @@
         "bnat",
         "verified",
         "quiet",
-        "family",
         "toprated"
       ],
       "description": "Une ancienne étudiante accueille gratuitement pendant les examens.",
@@ -525,7 +523,7 @@
       "id": "stay-304",
       "title": "Chambre calme pour réviser",
       "hostName": "Nadia B.",
-      "legalCategory": "Chez l'habitant, déclaré",
+      "legalCategory": "Colocation étudiante, déclarée",
       "pricePerNightDa": 0,
       "hotelBaselineDa": 7200,
       "bnatSafeVerified": true,

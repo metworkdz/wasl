@@ -4,7 +4,6 @@ import type { HostListing, Persona, StayRequest, WaslStayHost } from "../types/w
 export const HOST_TYPES: Array<{ label: string; legal: string; hint: string }> = [
   { label: "Chambre en colocation", legal: "Colocation étudiante, déclarée", hint: "Une chambre dans un appartement partagé" },
   { label: "Studio ou appartement", legal: "Location meublée, déclarée", hint: "Un logement indépendant" },
-  { label: "Chez l’habitant", legal: "Chez l’habitant, déclaré", hint: "Une chambre dans une famille" },
   { label: "Résidence universitaire", legal: "Résidence universitaire, accord requis", hint: "Accord écrit de la direction obligatoire" },
 ];
 

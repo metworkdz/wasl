@@ -37,6 +37,8 @@ function item(
   return { id, title, category, priceDa, condition, sellerName, zone, postedLabel, description, photos: photoKeys.map(img), ownerId };
 }
 
+const PLUS_SELLER_IDS = new Set(["mk-3", "mk-12", "mk-15"]);
+
 export const MARKET_SEED: MarketItem[] = [
   item("mk-1", "Baskets bordeaux, pointure 42", "Chaussures", 4500, "Bon état", "Sofiane", "Bir El Djir", "il y a 2 h", "Portées quelques mois, semelles propres. Je change de pointure.", ["sneakers"]),
   item("mk-2", "Couvre-lit et couverture, lit 2 places", "Literie", 2500, "Très bon état", "Lamia", "Belgaïd", "il y a 4 h", "Lavés et prêts pour l’hiver. Épais, idéal pour la résidence.", ["blanket"]),
@@ -56,7 +58,7 @@ export const MARKET_SEED: MarketItem[] = [
   item("mk-16", "iMac 21 pouces", "Ordinateurs", 55000, "Bon état", "Sofiane", "Bir El Djir", "il y a 6 j", "Écran net, clavier et souris inclus. Parfait pour travailler à la maison.", ["monitor"]),
   item("mk-17", "Fiches de révision biologie L3", "Livres et cours", 1500, "Bon état", "Amira", "USTO-MB", "il y a 1 j", "Fiches claires, tous les chapitres du semestre 5.", ["textbook"], "amira"),
   item("mk-18", "Lot de manuels de biologie et d’anatomie", "Livres et cours", 4000, "Très bon état", "Amira", "USTO-MB", "il y a 4 j", "Six manuels en bon état, planches en couleur.", ["shelf"], "amira"),
-];
+].map((m) => (PLUS_SELLER_IDS.has(m.id) ? { ...m, plusSeller: true } : m));
 
 /** Offers waiting for Amira in her seller shop (demo). */
 export const OFFER_SEED: MarketOffer[] = [

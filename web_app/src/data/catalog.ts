@@ -11,7 +11,6 @@ export const STAY_FEATURES: Array<{ id: string; label: string }> = [
   { id: "private", label: "Chambre privée" },
   { id: "transport", label: "Près des transports" },
   { id: "quiet", label: "Calme pour réviser" },
-  { id: "family", label: "Famille d’accueil" },
   { id: "wifi", label: "Wi-Fi" },
   { id: "kitchen", label: "Cuisine" },
   { id: "accessible", label: "Accessible" },
@@ -20,11 +19,11 @@ export const STAY_FEATURES: Array<{ id: string; label: string }> = [
 
 const TEMPLATES: Array<{ title: string; description: string; rooms: string; art: Array<[string, string]>; features: string[] }> = [
   {
-    title: "Chambre privée chez une famille",
-    description: "Une chambre au calme, petit-déjeuner partagé avec la famille.",
+    title: "Chambre privée en colocation",
+    description: "Une chambre au calme chez des étudiants vérifiés, cuisine partagée.",
     rooms: "1 lit · salle de bain partagée",
     art: [["bed", "green"], ["sofa", "peach"], ["building", "blue"]],
-    features: ["private", "family", "wifi"],
+    features: ["private", "kitchen", "wifi"],
   },
   {
     title: "Studio indépendant",
@@ -45,7 +44,7 @@ const TEMPLATES: Array<{ title: string; description: string; rooms: string; art:
     description: "Une hôte qui connaît les examens et t’accueille comme une grande sœur.",
     rooms: "1 lit · salle de bain partagée",
     art: [["bed", "peach"], ["coffee", "mint"], ["sofa", "green"]],
-    features: ["family", "quiet"],
+    features: ["verified", "quiet"],
   },
   {
     title: "Chambre en appartement partagé",
@@ -59,7 +58,7 @@ const TEMPLATES: Array<{ title: string; description: string; rooms: string; art:
     description: "Sans escalier, porte large, salle d’eau adaptée.",
     rooms: "1 lit · salle de bain adaptée",
     art: [["bed", "mint"], ["sofa", "blue"], ["building", "green"]],
-    features: ["accessible", "private", "family"],
+    features: ["accessible", "private", "transport"],
   },
 ];
 
@@ -161,12 +160,16 @@ export const PACKS: MarketPack[] = [
 
 // ---------- Wasl Plus ----------
 
-export const PLUS_PRICE_DA = 1900;
+export const PLUS_PRICE_DA = 1500;
+
+/** Free listings per month on the Marketplace for members without Wasl Plus (Plus: unlimited). */
+export const FREE_LISTINGS_PER_MONTH = 2;
 
 export const PLUS_BENEFITS = [
+  "Annonces illimitées et mises à la une sur le Marketplace",
+  "Signe + doré à côté de ton nom sur tes annonces",
   "Réductions exclusives chez les partenaires Wasl",
   "Ton pass QR personnel, à montrer en caisse",
-  "Badge premium doré sur ton profil",
   "Accès 15 min plus tôt aux paniers anti-gaspi",
 ];
 

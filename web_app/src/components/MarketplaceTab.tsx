@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { BadgeCheck, Camera, Check, ChevronLeft, ChevronRight, HandCoins, MapPin, MessageCircle, Plus, Store, Tag, X } from "lucide-react";
 import { MARKET_CATEGORIES, MARKET_CONDITIONS, MARKET_SEED, MARKET_ZONES } from "../data/market";
-import { useWaslStore } from "../store/useWaslStore";
+import { FREE_LISTINGS_PER_MONTH } from "../data/catalog";
+import { countListingsThisMonth, useWaslStore } from "../store/useWaslStore";
 import type { MarketItem, MarketOffer } from "../types/wasl";
 import { Avatar } from "./AppHeader";
-import { ItemArt, ItemCard } from "./ItemCard";
+import { ItemArt, ItemCard, PlusMark, useSellerIsPlus } from "./ItemCard";
 import { Photo } from "./Photo";
 import { EmptyState, FlipPanel, ModeSwitch, PageIntro, Portal, formatDa, matchesQuery } from "./ui";
 
@@ -64,6 +65,7 @@ function ItemSheet({ item, onClose }: { item: MarketItem; onClose: () => void })
   const [offering, setOffering] = useState(false);
   const [amount, setAmount] = useState("");
   const mine = item.ownerId === activePersonaId;
+  const sellerPlus = useSellerIsPlus(item);
   const photos = item.photos.length ? item.photos : [""];
   const amountNum = Number(amount.replace(/\s/g, ""));
   const validOffer = amountNum > 0 && amountNum < item.priceDa;
@@ -118,6 +120,7 @@ function ItemSheet({ item, onClose }: { item: MarketItem; onClose: () => void })
                 <div className="flex-1">
                   <p className="flex items-center gap-1.5 text-[15px] font-bold text-ink">
                     {item.sellerName} {mine && <span className="text-xs font-semibold text-muted">(toi)</span>}
+                    {sellerPlus && <PlusMark />}
                     <BadgeCheck className="h-4 w-4 text-leaf" aria-label="Carte étudiante vérifiée" />
                   </p>
                   <p className="text-sm text-muted">Étudiant(e) vérifié(e) · publié {item.postedLabel}</p>
@@ -223,6 +226,12 @@ function ItemSheet({ item, onClose }: { item: MarketItem; onClose: () => void })
 
 function SellForm({ onClose }: { onClose: () => void }) {
   const addMarketItem = useWaslStore((s) => s.addMarketItem);
+  const setActiveTab = useWaslStore((s) => s.setActiveTab);
+  const persona = useWaslStore((s) => s.personas[s.activePersonaId]);
+  const used = useWaslStore((s) => countListingsThisMonth(s.marketItems, s.activePersonaId));
+  const isPlus = Boolean(persona?.plus);
+  const left = Math.max(0, FREE_LISTINGS_PER_MONTH - used);
+  const quotaReached = !isPlus && left === 0;
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<string>(MARKET_CATEGORIES[0]);
   const [price, setPrice] = useState("");
@@ -239,13 +248,13 @@ function SellForm({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   const priceNum = Number(price);
-  const valid = title.trim().length >= 3 && Number.isFinite(priceNum) && priceNum > 0;
+  const valid = !quotaReached && title.trim().length >= 3 && Number.isFinite(priceNum) && priceNum > 0;
   // Demo: with no upload, the listing borrows a sample picture from the same category.
   const samplePhoto = MARKET_SEED.find((m) => m.category === category)?.photos[0];
 
   const publish = () => {
     if (!valid) return;
-    addMarketItem({
+    const ok = addMarketItem({
       title: title.trim(),
       category,
       priceDa: Math.round(priceNum),
@@ -254,7 +263,7 @@ function SellForm({ onClose }: { onClose: () => void }) {
       description: description.trim() || "Remise en main propre sur le campus.",
       photos: photos.length ? photos : samplePhoto ? [samplePhoto] : [],
     });
-    onClose();
+    if (ok) onClose();
   };
 
   const field = "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink focus:border-ink focus:outline-none";
@@ -270,6 +279,29 @@ function SellForm({ onClose }: { onClose: () => void }) {
             </button>
           </div>
           <div className="space-y-5 overflow-y-auto p-5">
+            {isPlus ? (
+              <p className="flex items-center gap-2 rounded-2xl bg-plus-soft px-4 py-3 text-sm font-semibold text-plus-deep">
+                <PlusMark /> Wasl Plus : annonces illimitées, mises à la une.
+              </p>
+            ) : (
+              <div className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-sm ${quotaReached ? "bg-alert-soft text-alert" : "bg-sand text-ink"}`}>
+                <span className="font-semibold">
+                  {quotaReached
+                    ? `Tes ${FREE_LISTINGS_PER_MONTH} annonces gratuites de ce mois sont utilisées.`
+                    : `Il te reste ${left} annonce${left > 1 ? "s" : ""} gratuite${left > 1 ? "s" : ""} ce mois-ci.`}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    setActiveTab("plus");
+                  }}
+                  className="font-bold underline underline-offset-4"
+                >
+                  Annonces illimitées avec Wasl Plus
+                </button>
+              </div>
+            )}
             <div>
               <p className="mb-2 text-sm font-semibold text-ink">Photos</p>
               <div className="grid grid-cols-3 gap-2">
@@ -361,6 +393,7 @@ function SellForm({ onClose }: { onClose: () => void }) {
 
 export function MarketplaceTab() {
   const marketItems = useWaslStore((s) => s.marketItems);
+  const personas = useWaslStore((s) => s.personas);
   const activePersonaId = useWaslStore((s) => s.activePersonaId);
   const query = useWaslStore((s) => s.query);
   const markItemSold = useWaslStore((s) => s.markItemSold);
@@ -380,6 +413,9 @@ export function MarketplaceTab() {
   const list = forSale.filter(
     (m) => m.ownerId !== activePersonaId && (category === "Tous" || m.category === category) && matchesQuery(query, m.title, m.category, m.sellerName, m.zone, m.description),
   );
+  // Wasl Plus sellers are featured: they come first (the sort keeps the usual order inside each group).
+  const isPlusSeller = (m: MarketItem) => (m.ownerId ? Boolean(personas[m.ownerId]?.plus) : Boolean(m.plusSeller));
+  list.sort((a, b) => Number(isPlusSeller(b)) - Number(isPlusSeller(a)));
   const activeMine = mine.filter((m) => !m.sold).length;
   const soldMine = mine.filter((m) => m.sold);
   // An item sold through an accepted offer counts for the agreed amount, otherwise for its asking price.
