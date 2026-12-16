@@ -101,6 +101,11 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Copyright notice (EURL METWORK)
+- `README.md`: new section "Copyright and permitted use" under the title (English and French) saying Wasl is a product of EURL METWORK, the repo is public only for the hackathon jury to evaluate, and use, copying, modifying, hosting or building on it without written permission is forbidden; copyright line added at the very bottom.
+- New `LICENSE` file: proprietary "All rights reserved" notice (English and French), with a note that third-party libraries and the Satoshi font keep their own licences. Not an open-source licence on purpose.
+- Not pushed yet. No address, registration number or contact email added (not provided).
+
 ### 2026-12-16 — Full debug and hackathon-readiness check
 - **Bug fixed (production crash):** opening Emplois & stages as any student with no saved jobs (e.g. Yacine) blanked the whole app ("getSnapshot should be cached", React #185). Cause: `useWaslStore((s) => s.savedJobsByPersona[id] ?? [])` in `JobsTab.tsx` returned a new array each read. Now uses a stable `NO_SAVED_JOBS` constant. Found by an automated browser audit on https://wasl.metwork.dz; the fix is committed locally and **needs a push to reach production**.
 - Audit (scratchpad `audit.mjs`, headless Chrome, mobile 375 and desktop 1280, 4 personas, every dock tab, Go modes, sheets, quick-access, messages, profile): no JS exceptions after the fix, no horizontal overflow, no unnamed buttons, no missing alt/labels, no broken images, no failed requests on production (dev only shows the local API at 127.0.0.1:8000 being off, which the app tolerates).

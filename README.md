@@ -8,6 +8,25 @@
 
 > **Run or deploy the web app:** see [web_app/README.md](web_app/README.md).
 
+## Copyright and permitted use
+
+**© 2026 EURL METWORK. All rights reserved. / Tous droits réservés.**
+
+Wasl (وصل), including its name, logo, brand assets, source code, design system, data, documentation and pitch material, is a product of **EURL METWORK**.
+
+This repository is public **only so that the Bootcamp 1.0 *Campus Reboot* jury can read and evaluate the project**. Making it visible is not a licence. Without the prior written permission of EURL METWORK, you may not:
+
+- use, run, host or deploy the app or any part of it, for any purpose, commercial or not;
+- copy, modify, translate, redistribute or publish the code, designs, data, texts or brand assets;
+- build a product or service that is based on or derived from Wasl;
+- use the Wasl or METWORK names, logos or visual identity.
+
+Viewing the repository on GitHub for evaluation is allowed. To ask for permission, contact EURL METWORK. See the [LICENSE](LICENSE) file for the full notice.
+
+**Propriété.** Wasl (وصل), son nom, son logo, son code source, son design system, ses données et sa documentation sont la propriété de la **EURL METWORK**. Ce dépôt est public uniquement pour permettre au jury du Bootcamp 1.0 *Campus Reboot* d'évaluer le projet. Toute utilisation, copie, modification, diffusion ou exploitation, en tout ou en partie, sans l'autorisation écrite préalable de la EURL METWORK est interdite.
+
+---
+
 **A clean, zero-3D Collective Campus Intelligence & Student-Connection Web Platform for Algeria (Oran Pilot)**
 
 > **Core Thesis:** Individually, an Algerian university student living on a **2,000 DA/month (~66 DA/day)** scholarship has zero economic leverage. Coordinated as a verified mass (**10 to 500+ students**), they unlock wholesale grocery pricing, eliminate food waste without social stigma (*hchouma*), solve hyper-local transport gaps legally, recirculate dorm essentials at **0 DA** delivery cost, and surface real-time operational intelligence for university and ONOU administrators.
@@ -53,3 +72,7 @@ flowchart LR
     S2 --> CACHE
     S1 -->|"Corroborated Alerts &<br/>Waste Forecasts"| ADMIN["Read-Only Mass-Flow Admin View<br/>(University / ONOU / B2B Sponsors)"]
 ```
+
+---
+
+© 2026 EURL METWORK. All rights reserved. Wasl is proprietary software; see [LICENSE](LICENSE).

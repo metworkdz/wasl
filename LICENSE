@@ -1,0 +1,49 @@
+Copyright (c) 2026 EURL METWORK. All rights reserved.
+Copyright (c) 2026 EURL METWORK. Tous droits réservés.
+
+PROPRIETARY NOTICE
+
+Wasl (وصل) and everything in this repository, including the source code, the
+design system, the brand names, logos and visual identity, the data, the
+texts, the documentation and the presentation material, is the exclusive
+property of EURL METWORK.
+
+This repository is made public solely so that the jury of the Bootcamp 1.0
+"Campus Reboot" hackathon can read and evaluate the project. Public
+visibility does not grant any licence or right.
+
+No permission is granted to use, run, host, deploy, copy, modify, merge,
+translate, distribute, sublicense, publish or sell this software or any part
+of it, or to create derivative works or competing products based on it, or to
+use the Wasl or METWORK names and logos, without the prior written permission
+of EURL METWORK. Any such use without permission is an infringement of
+EURL METWORK's rights and may give rise to legal action.
+
+Reading the repository on GitHub for the purpose of evaluating the project is
+permitted.
+
+Third-party components (open-source libraries such as React, Vite, Tailwind,
+Leaflet and FastAPI, and the Satoshi typeface) remain under their own
+licences. This notice does not change those licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+AVIS DE PROPRIÉTÉ
+
+Wasl (وصل) et tout le contenu de ce dépôt (code source, design system, noms,
+logos et identité visuelle, données, textes, documentation et supports de
+présentation) sont la propriété exclusive de la EURL METWORK.
+
+Ce dépôt est public uniquement pour permettre au jury du hackathon
+Bootcamp 1.0 "Campus Reboot" de lire et d'évaluer le projet. La visibilité
+publique n'accorde aucune licence ni aucun droit.
+
+Toute utilisation, exécution, hébergement, déploiement, copie, modification,
+traduction, diffusion ou exploitation, en tout ou en partie, de ce logiciel,
+toute création d'œuvre dérivée ou de produit concurrent, et tout usage des
+noms et logos Wasl ou METWORK sont interdits sans l'autorisation écrite
+préalable de la EURL METWORK.
+
+Les composants tiers (bibliothèques open source comme React, Vite, Tailwind,
+Leaflet et FastAPI, et la police Satoshi) restent soumis à leurs propres
+licences.
