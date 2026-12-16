@@ -4,23 +4,27 @@ import type { WaslStayHost } from "../types/wasl";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Interiors used for stays: bedrooms, studio, living room, desk room, building. */
-export const STAY_POOL_SIZE = 10;
-const stayShot = (i: number) => `/photos/stays/s${pad((((i % STAY_POOL_SIZE) + STAY_POOL_SIZE) % STAY_POOL_SIZE) + 1)}.jpg`;
+/** Eleven photos of student rooms in Algeria (dorms, shared flats, studios, rooms in family homes). */
+export const STAY_POOL_SIZE = 11;
+const stayShot = (i: number) => `/photos/stays/r${pad((((i % STAY_POOL_SIZE) + STAY_POOL_SIZE) % STAY_POOL_SIZE) + 1)}.jpg`;
 
-const SEED_STAY_START: Record<string, number> = {
-  "stay-301": 0,
-  "stay-302": 3,
-  "stay-303": 6,
-  "stay-304": 8,
-  "stay-amira": 4,
+// Pool order: r01 family room, r02 balcony room, r03 desk by the window, r04 alumni annex, r05 women’s dorm,
+// r06 dorm room, r07 Es-Sénia studio, r08 Belgaïd residence, r09 shared room, r10 evening lamp, r11 three-bed dorm. New file names (r..) so the one-year browser cache never serves the old photos.
+const SEED_STAY_SHOTS: Record<string, number[]> = {
+  "stay-301": [1, 2, 3], // Chambre chez une famille
+  "stay-302": [4, 5, 6], // Chambre solidaire d’ancienne
+  "stay-303": [7, 8, 9], // Studio indépendant
+  "stay-304": [10, 3, 7], // Chambre calme pour réviser
+  "stay-amira": [9, 2, 10], // Ma chambre calme près du tramway
 };
+const shotFile = (n: number) => `/photos/stays/r${pad(n)}.jpg`;
 
 /** Three pictures per stay, stable for a given stay id. */
 export function stayPhotos(stay: Pick<WaslStayHost, "id"> & { photos?: string[] }): string[] {
   if (stay.photos?.length) return stay.photos;
-  const seedStart = SEED_STAY_START[stay.id];
-  const n = seedStart ?? Number(stay.id.replace(/\D/g, "")) * 3;
+  const seed = SEED_STAY_SHOTS[stay.id];
+  if (seed) return seed.map(shotFile);
+  const n = Number(stay.id.replace(/\D/g, "")) * 3;
   return [stayShot(n), stayShot(n + 1), stayShot(n + 2)];
 }
 
