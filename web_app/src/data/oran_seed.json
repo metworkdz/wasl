@@ -154,6 +154,30 @@
       "isAdmin": true,
       "xpLedger": [],
       "plus": null
+    },
+    {
+      "id": "employeur",
+      "name": "Atlas Numérique",
+      "roleLabel": "Compte employeur · entreprise exemple",
+      "gender": "M",
+      "verifiedId": true,
+      "hasMobilityVouch": false,
+      "safetyStrikes": 0,
+      "xp": 0,
+      "coins": 0,
+      "dailyCoinsEarned": 0,
+      "weeklyCoinsEarned": 0,
+      "distinctPeers": 0,
+      "showUpRate": 100,
+      "bourseSavedDa": 0,
+      "vtcSpendMonthDa": 0,
+      "snacksSpendMonthDa": 0,
+      "grocerySpendMonthDa": 0,
+      "daysSinceBourse": 19,
+      "isAdmin": false,
+      "isEmployer": true,
+      "xpLedger": [],
+      "plus": null
     }
   ],
   "corridorStops": [

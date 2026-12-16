@@ -11,6 +11,7 @@ export type TabKey =
   | "waslstay"
   | "pools"
   | "budget"
+  | "jobs"
   | "market"
   | "coins"
   | "messages"
@@ -52,6 +53,39 @@ export interface Persona {
   plus?: { since: string; passCode: string } | null;
   /** Car of a student who offers carpool rides (set when publishing a first ride). */
   vehicle?: string | null;
+  /** Employer account: publishes internships, jobs and scholarships and sees the applications. */
+  isEmployer?: boolean;
+}
+
+export type JobKind = "stage" | "emploi" | "alternance" | "bourse";
+
+/** An internship, job, work-study place or scholarship shown in Emplois & stages. */
+export interface JobOffer {
+  id: string;
+  /** Persona id when the employer has an account in the demo. */
+  employerId?: string;
+  employerName: string;
+  title: string;
+  kind: JobKind;
+  city: string;
+  /** For example "3 mois" or "CDI". */
+  duration: string;
+  description: string;
+  requirements: string[];
+  /** Last day to apply, ISO date. */
+  deadline: string;
+  postedLabel: string;
+  /** The employer posted it with their own account, or Wasl posted it for them (paid service). */
+  publishedBy: "employer" | "wasl";
+  open: boolean;
+}
+
+export interface JobApplication {
+  id: string;
+  offerId: string;
+  applicantId: string;
+  applicantName: string;
+  at: number;
 }
 
 export interface AppSettings {

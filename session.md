@@ -101,6 +101,14 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Phase 2: Emplois & stages (web app)
+- **New page "Emplois & stages"** (`components/JobsTab.tsx`, new `TabKey` `jobs`, lazy route in `App.tsx`): filters Tout / Stages / Emplois / Alternance / Bourses / Enregistrées, offer cards with save, detail sheet (about, profile, deadline, message the employer, Postuler or Déposer mon dossier). 9 example offers in `data/jobs.ts` with **fictional employers** (nothing is a real company or opening; the page says so).
+- **Home:** a wide banner "Trouve ton stage ou ton job étudiant" right **under the sponsor slides** (shows the open-offer count and 3 titles) plus a new **Emplois** quick-access circle (the row is now 6 on wide screens).
+- **Employer account** (demo persona `employeur`, "Atlas Numérique", in the account switcher; opening it lands on the jobs tab): console with counters, "Publier une offre" (`components/JobForm.tsx`), own offers with applicants (message each), Clôturer.
+- **Admin:** new section in the dashboard "Offres publiées pour des entreprises": the admin publishes on behalf of a company (`publishedBy: "wasl"`, shown on the offer as "publiée par Wasl pour le compte de…"). The fee is only stated as a paid service (price to be defined, none invented).
+- Fixed while testing: a store selector that returned a freshly filtered array made the admin panel loop (white screen); select the raw list and filter outside the selector.
+- Store: `jobs`, `jobApplications`, `savedJobsByPersona`, `toggleSaveJob`, `applyToJob`, `publishJob`, `closeJob`. Types `JobOffer`, `JobApplication`, `JobKind`, `Persona.isEmployer`. Saved demo state version 4. Reporting QR posters / email / database stay out of the app by decision (pitch deck only).
+
 ### 2026-12-16 — Phase 1: Wasl Go, propose a ride and shared taxi (web app)
 - **Trajets now has three modes:** Covoiturage (students with a car), **Taxi partagé** (students without a car), Bus & tram.
 - **Proposer un trajet** (`components/ProposeRide.tsx`, store `publishRide`, `removeMyRide`): a student with a car picks departure, arrival, time, 1-4 seats, car, ticks "permis valide et assurance" (Wasl verifies before the first departure, demo only), and women can make it Bnat-Safe. The price is the **fuel cost split between all occupants, driver included** (`fuelSharePerPerson`, 85 % cap, law 01-13), shown next to the taxi price; the wording says "frais d'essence partagés", never profit. Own rides show "Ton trajet" with a Retirer button; filter "Mes trajets"; the old "Je conduis" button was removed (the action still exists in the store). Publishing gives +15 points and up to +25 coins (daily and weekly caps apply).

@@ -8,6 +8,7 @@ import { Logo, WaslCoinIcon } from "./Brand";
 const PERSONAS = [
   { id: "amira", label: "Amira Benali", hint: "L3 informatique · Wasl Plus" },
   { id: "yacine", label: "Yacine Khelifi", hint: "L1 maths-info · niveau 1" },
+  { id: "employeur", label: "Atlas Numérique", hint: "Compte employeur · exemple" },
   { id: "admin", label: "Direction de la résidence", hint: "Vue administration" },
 ];
 

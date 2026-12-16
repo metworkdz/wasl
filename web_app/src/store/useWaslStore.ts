@@ -2,11 +2,12 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import rawSeed from "../data/oran_seed.json";
 import { triggerBusSaturationScore } from "../lib/api";
-import type { TaxiGroup, ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
+import type { JobApplication, JobKind, JobOffer, TaxiGroup, ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
 import { FREE_LISTINGS_PER_MONTH, PACKS, generateStays } from "../data/catalog";
 import { MARKET_SEED, OFFER_SEED } from "../data/market";
 import { FUEL_DA_PER_KM, ZONE_COORDS, fuelSharePerPerson, routeKm, taxiFareDa, taxiShareDa, toMinutes } from "../data/routes";
 import { TAXI_SEED } from "../data/taxi";
+import { JOBS_SEED } from "../data/jobs";
 import { HOST_SEED, HOST_SEED_RATING, STAY_REQUEST_SEED, buildHostStay, hostDisplayName } from "../data/hosting";
 
 export interface ToastNotice {
@@ -286,6 +287,14 @@ interface WaslState {
   /** The driver removes a ride they published. */
   removeMyRide: (podId: string) => void;
   taxiGroups: TaxiGroup[];
+  jobs: JobOffer[];
+  jobApplications: JobApplication[];
+  savedJobsByPersona: Record<string, string[]>;
+  toggleSaveJob: (jobId: string) => void;
+  applyToJob: (jobId: string) => void;
+  /** An employer account publishes its own offer; the admin publishes on behalf of a company (paid service). */
+  publishJob: (input: { title: string; kind: JobKind; city: string; duration: string; description: string; requirements: string[]; deadline: string; employerName?: string }) => boolean;
+  closeJob: (jobId: string) => void;
   /** Start a shared-taxi group (or join a matching one: see `findTaxiMatches`). Returns the new group id. */
   createTaxiGroup: (input: { origin: string; destination: string; time: string; bnatSafe: boolean }) => string | null;
   joinTaxiGroup: (groupId: string) => void;
@@ -424,7 +433,7 @@ const INITIAL_WHOLESALE_POOLS: WholesalePool[] = [
 // The demo keeps what you did (offers, messages, listings, favourites) in this browser only, so a reload does not wipe it.
 // Nothing is sent anywhere. Bump the version when the seed data changes shape: old saves are then ignored.
 const STORAGE_KEY = "wasl-demo";
-const STORAGE_VERSION = 3;
+const STORAGE_VERSION = 4;
 
 const safeStorage = createJSONStorage<unknown>(() => {
   try {
@@ -457,6 +466,9 @@ export const useWaslStore = create<WaslState>()(
   redirectBanner: null,
   safePods: structuredClone(seed.safePods),
   taxiGroups: structuredClone(TAXI_SEED),
+  jobs: structuredClone(JOBS_SEED),
+  jobApplications: [],
+  savedJobsByPersona: { amira: ["job-1"] },
   waslBoxes: structuredClone(seed.waslBoxes),
   waslStays: [
     ...(initialPersonas.amira ? [buildHostStay(HOST_SEED.amira, initialPersonas.amira, HOST_SEED_RATING.amira)] : []),
@@ -991,6 +1003,7 @@ export const useWaslStore = create<WaslState>()(
     if (!target) return;
     set({
       activePersonaId: personaId,
+      activeTab: target.isEmployer ? "jobs" : get().activeTab,
       favorites: get().favoritesByPersona[personaId] ?? [],
       viewMode: target.isAdmin ? "admin" : "student",
       bnatSafeMode: target.gender === "F" ? get().bnatSafeMode : false,
@@ -1342,6 +1355,70 @@ export const useWaslStore = create<WaslState>()(
       detail: `Chacun paie ${taxiShareDa(group.fareDa, group.members.length)} DA à ${persona.name.split(" ")[0]} au départ, ${group.departureTime}.`,
       tone: "mint",
     });
+  },
+
+  toggleSaveJob: (jobId) => {
+    const me = get().activePersonaId;
+    set((s) => {
+      const list = s.savedJobsByPersona[me] ?? [];
+      const next = list.includes(jobId) ? list.filter((j) => j !== jobId) : [...list, jobId];
+      return { savedJobsByPersona: { ...s.savedJobsByPersona, [me]: next } };
+    });
+  },
+
+  applyToJob: (jobId) => {
+    const persona = get().personas[get().activePersonaId];
+    const job = get().jobs.find((j) => j.id === jobId);
+    if (!persona || persona.isAdmin || persona.isEmployer || !job || !job.open) return;
+    if (get().jobApplications.some((a) => a.offerId === jobId && a.applicantId === persona.id)) {
+      get().pushToast({ title: "Déjà envoyée", detail: "Tu as déjà postulé à cette offre.", tone: "teal" });
+      return;
+    }
+    const app: JobApplication = { id: `app-${Date.now()}`, offerId: jobId, applicantId: persona.id, applicantName: persona.name, at: Date.now() };
+    set((s) => ({ jobApplications: [app, ...s.jobApplications] }));
+    get().pushToast({
+      title: "Candidature envoyée",
+      detail: `${job.employerName} reçoit ton profil. Tu peux lui écrire dans Messages.`,
+      tone: "mint",
+    });
+  },
+
+  publishJob: ({ title, kind, city, duration, description, requirements, deadline, employerName }) => {
+    const persona = get().personas[get().activePersonaId];
+    if (!persona || (!persona.isEmployer && !persona.isAdmin)) return false;
+    const company = persona.isAdmin ? (employerName ?? "").trim() : persona.name;
+    if (title.trim().length < 4 || company.length < 2 || city.trim().length < 2 || description.trim().length < 10 || !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) return false;
+    const offer: JobOffer = {
+      id: `job-u${Date.now()}`,
+      employerId: persona.isEmployer ? persona.id : undefined,
+      employerName: company,
+      title: title.trim(),
+      kind,
+      city: city.trim(),
+      duration: duration.trim() || "À discuter",
+      description: description.trim(),
+      requirements: requirements.map((r) => r.trim()).filter(Boolean),
+      deadline,
+      postedLabel: "à l’instant",
+      publishedBy: persona.isAdmin ? "wasl" : "employer",
+      open: true,
+    };
+    set((s) => ({ jobs: [offer, ...s.jobs] }));
+    get().pushToast({
+      title: "Offre publiée",
+      detail: persona.isAdmin ? `${company} : publiée par Wasl, service facturé à l’entreprise.` : "Les étudiants la voient dans Emplois & stages.",
+      tone: "mint",
+    });
+    return true;
+  },
+
+  closeJob: (jobId) => {
+    const persona = get().personas[get().activePersonaId];
+    const job = get().jobs.find((j) => j.id === jobId);
+    if (!persona || !job) return;
+    if (!persona.isAdmin && job.employerId !== persona.id) return;
+    set((s) => ({ jobs: s.jobs.map((j) => (j.id === jobId ? { ...j, open: false } : j)) }));
+    get().pushToast({ title: "Offre clôturée", detail: "Elle n’apparaît plus pour les étudiants.", tone: "teal" });
   },
 
   claimWaslBox: (boxId, subsidyMode) => {
@@ -1959,6 +2036,9 @@ export const useWaslStore = create<WaslState>()(
         packs: s.packs,
         safePods: s.safePods,
         taxiGroups: s.taxiGroups,
+        jobs: s.jobs,
+        jobApplications: s.jobApplications,
+        savedJobsByPersona: s.savedJobsByPersona,
         waslBoxes: s.waslBoxes,
         laCiteAlerts: s.laCiteAlerts,
         studentsRedirectedToday: s.studentsRedirectedToday,

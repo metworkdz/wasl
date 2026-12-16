@@ -26,10 +26,12 @@ const pages = {
   WaslGoTab: () => import("./components/WaslGoTab").then((m) => ({ default: m.WaslGoTab })),
   WaslStayTab: () => import("./components/WaslStayTab").then((m) => ({ default: m.WaslStayTab })),
   WholesalePoolsTab: () => import("./components/WholesalePoolsTab").then((m) => ({ default: m.WholesalePoolsTab })),
+  JobsTab: () => import("./components/JobsTab").then((m) => ({ default: m.JobsTab })),
   BudgetAdvisorTab: () => import("./components/BudgetAdvisorTab").then((m) => ({ default: m.BudgetAdvisorTab })),
 };
 const AdminDashboardPanel = lazy(pages.AdminDashboardPanel);
 const CoinsTab = lazy(pages.CoinsTab);
+const JobsTab = lazy(pages.JobsTab);
 const MarketplaceTab = lazy(pages.MarketplaceTab);
 const MessagesTab = lazy(pages.MessagesTab);
 const PlusTab = lazy(pages.PlusTab);
@@ -54,7 +56,7 @@ function usePrefetchPages() {
 
 // Left-to-right order of the pages, matching the bottom menu, so a page slides in from
 // the side of the tab you moved towards.
-const TAB_ORDER: TabKey[] = ["home", "waslstay", "waslgo", "waslbox", "market", "messages", "profile", "progress", "coins", "plus", "pools", "budget", "lacite"];
+const TAB_ORDER: TabKey[] = ["home", "waslstay", "waslgo", "waslbox", "market", "messages", "profile", "progress", "coins", "plus", "pools", "budget", "jobs", "lacite"];
 
 /** How long the opening animation stays after it has loaded (ms): the logo draws in about 1.5 s, then holds. */
 const SPLASH_MS = 2500;
@@ -180,6 +182,7 @@ export default function App() {
                       {activeTab === "plus" && <PlusTab />}
                       {activeTab === "pools" && <WholesalePoolsTab />}
                       {activeTab === "budget" && <BudgetAdvisorTab />}
+                      {activeTab === "jobs" && <JobsTab />}
                       {activeTab === "messages" && <MessagesTab />}
                       {activeTab === "coins" && <CoinsTab />}
                       {activeTab === "lacite" && <LaCiteView />}

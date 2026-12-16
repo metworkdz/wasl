@@ -1,4 +1,4 @@
-import { ArrowRight, Calculator, Car, MapPin, Megaphone, PlusCircle, Trophy, Users } from "lucide-react";
+import { ArrowRight, Briefcase, Calculator, Car, MapPin, Megaphone, PlusCircle, Trophy, Users } from "lucide-react";
 import { computeTrustStatus, useWaslStore } from "../store/useWaslStore";
 import { MARK_W } from "./brandPaths";
 import { SponsorSlides } from "./promo";
@@ -22,6 +22,7 @@ export function HomeTab() {
   const waslBoxes = useWaslStore((s) => s.waslBoxes);
   const marketItems = useWaslStore((s) => s.marketItems);
   const laCiteAlerts = useWaslStore((s) => s.laCiteAlerts);
+  const jobs = useWaslStore((s) => s.jobs);
   const wholesalePools = useWaslStore((s) => s.wholesalePools);
   const setActiveTab = useWaslStore((s) => s.setActiveTab);
   const openStay = useWaslStore((s) => s.openStay);
@@ -44,6 +45,7 @@ export function HomeTab() {
     .slice(0, 8);
   const nothingFound = query && !stays.length && !pods.length && !boxes.length && !pools.length && !items.length;
 
+  const openJobs = jobs.filter((j) => j.open);
   const openAlerts = laCiteAlerts.filter((a) => a.status === "PENDING");
 
   return (
@@ -81,13 +83,19 @@ export function HomeTab() {
       {/* Mobile-first Quick Access Circle Row (3 visible max per phone viewport, swipe for more) */}
       {!query && (
         <section aria-label="Accès rapide">
-          <div className="grid grid-flow-col auto-cols-[calc((100%-24px)/3)] gap-3 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid-flow-row sm:grid-cols-5 sm:auto-cols-auto">
+          <div className="grid grid-flow-col auto-cols-[calc((100%-24px)/3)] gap-3 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid-flow-row sm:grid-cols-6 sm:auto-cols-auto">
             {[
               {
                 label: "Budget IA",
                 icon: Calculator,
                 circleClass: "bg-leaf-soft text-leaf-deep",
                 onClick: () => setActiveTab("budget"),
+              },
+              {
+                label: "Emplois",
+                icon: Briefcase,
+                circleClass: "bg-navy-soft text-ink",
+                onClick: () => setActiveTab("jobs"),
               },
               {
                 label: "Défi semaine",
@@ -136,6 +144,28 @@ export function HomeTab() {
       )}
 
       {!query && <SponsorSlides />}
+
+      {!query && openJobs.length > 0 && (
+        <section aria-label="Emplois et stages">
+          <button
+            type="button"
+            onClick={() => setActiveTab("jobs")}
+            className="w-card group flex w-full items-center gap-4 p-4 text-left transition hover:-translate-y-0.5 sm:p-5"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-night text-white">
+              <Briefcase className="h-6 w-6" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs font-bold text-leaf-deep tabular-nums">
+                {openJobs.length} offres ouvertes · stages, emplois, bourses
+              </span>
+              <span className="mt-0.5 block text-base font-bold text-ink sm:text-lg">Trouve ton stage ou ton job étudiant</span>
+              <span className="mt-0.5 block truncate text-sm text-muted">{openJobs.slice(0, 3).map((j) => j.title).join(" · ")}</span>
+            </span>
+            <ArrowRight className="h-5 w-5 shrink-0 text-muted transition group-hover:translate-x-0.5" />
+          </button>
+        </section>
+      )}
 
       {nothingFound && <EmptyState>Rien ne correspond à « {query} ». Essaie « Belgaïd » ou « stage ».</EmptyState>}
 
