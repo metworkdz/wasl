@@ -97,6 +97,9 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Released to production
+- On the user's explicit go: `update-2` fast-forwarded into `main` (`94c9140`) and pushed; Vercel auto-deployed production at https://wasl-virid.vercel.app (rounds 2 phases 1 to 5 + new room photos). Branch `update-2` still exists on GitHub (safe to delete).
+
 ### 2026-12-16 — Room photos replaced with the 11 AI-generated Algerian rooms
 - The user supplied `WASL_Algerian_Rooms_11_Photos` (11 PNGs, AI-generated, 1152×864 and 2336×1752). Converted to 1000 px wide JPEGs (quality 76, 120 to 200 KB each) and saved as `web_app/public/photos/stays/r01.jpg` to `r11.jpg`; the 10 old Unsplash `s01` to `s10.jpg` stayed removed. **New file names on purpose**: `vercel.json` caches `/photos/*` as immutable for a year, so reusing `sNN` would keep serving old pictures to returning visitors.
 - `data/photos.ts`: pool is now 11 (`STAY_POOL_SIZE`); seed stays have explicit pictures instead of a start index: Chambre chez une famille r01 family room, r02 balcony, r03 desk; Chambre solidaire d’ancienne r04 alumni annex, r05 women's dorm, r06 dorm; Studio indépendant r07 Es-Sénia studio, r08 Belgaïd residence, r09 shared room; Chambre calme pour réviser r10 evening lamp, r03, r07; Amira's room r09, r02, r10. Generated stays still cycle through the pool by id.
