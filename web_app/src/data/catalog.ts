@@ -170,7 +170,7 @@ export const PLUS_BENEFITS = [
   "Accès 15 min plus tôt aux paniers anti-gaspi",
 ];
 
-/** Partner offers for Wasl Plus. Add a partner by adding one entry here. */
+/** Partner offers for Wasl Plus & sponsor deals. Add a partner by adding one entry here. */
 export const PLUS_PARTNERS: Array<{
   id: string;
   name: string;
@@ -179,11 +179,16 @@ export const PLUS_PARTNERS: Array<{
   detail: string;
   scene: string;
   tone: string;
+  logo?: string;
 }> = [
+  { id: "metwork", name: "Metwork", category: "Formation & Coworking", discount: "−30 %", detail: "Sur les formations et espaces de coworking Metwork.", scene: "laptop", tone: "mint", logo: "/sponsors/metwork.png" },
+  { id: "yassir", name: "Yassir", category: "Mobilité", discount: "−15 %", detail: "Sur tes courses, en montrant ton pass au chauffeur.", scene: "car", tone: "mint", logo: "/sponsors/yassir.png" },
+  { id: "djezzy", name: "Djezzy", category: "Télécom", discount: "+10 Go", detail: "Bonus data étudiant sur les recharges Campus.", scene: "laptop", tone: "peach", logo: "/sponsors/djezzy.png" },
+  { id: "ooredoo", name: "Ooredoo", category: "Télécom", discount: "Pass Campus", detail: "Offre data et appels dédiée aux étudiants vérifiés.", scene: "laptop", tone: "peach", logo: "/sponsors/ooredoo.png" },
+  { id: "mobilis", name: "Mobilis", category: "Télécom", discount: "−20 %", detail: "Avantages sur les forfaits data mensuels.", scene: "laptop", tone: "green", logo: "/sponsors/mobilis.png" },
+  { id: "cevital", name: "Cevital", category: "Achats en gros", discount: "−25 %", detail: "Tarif grossiste sur les packs alimentaires résidence.", scene: "basket", tone: "yellow", logo: "/sponsors/cevital.png" },
+  { id: "setram", name: "SETRAM", category: "Transport", discount: "Pass Tram", detail: "Abonnement étudiant Oran simplifié.", scene: "car", tone: "blue", logo: "/sponsors/setram.png" },
   { id: "volz", name: "Volz", category: "Partenaire officiel", discount: "−10 %", detail: "Sur tout le catalogue, en ligne et en boutique.", scene: "briefcase", tone: "blue" },
-  { id: "yassir", name: "Yassir", category: "Mobilité", discount: "−15 %", detail: "Sur tes courses, en montrant ton pass au chauffeur.", scene: "car", tone: "mint" },
-  { id: "hotels", name: "Hôtels partenaires", category: "Hébergement", discount: "−15 %", detail: "Pour les parents qui viennent te voir ou tes concours.", scene: "building", tone: "lavender" },
-  { id: "restaurants", name: "Restaurants partenaires", category: "Restauration", discount: "Offres exclusives", detail: "Menus étudiants et desserts offerts, selon le restaurant.", scene: "plate", tone: "peach" },
 ];
 
 // ---------- Sponsors & packs slides ----------
@@ -198,9 +203,10 @@ export const SPONSOR_SLIDES: Array<{
   tab: TabKey;
   scene: string;
   tone: string;
+  logo?: string;
 }> = [
-  { id: "s-exam", kind: "pack", eyebrow: "Pack", title: "Pack Examens", text: "Impression, cafés et une nuit au calme pour 300 pièces.", cta: "Voir le pack", tab: "coins", scene: "books", tone: "yellow" },
-  { id: "s-plus", kind: "plus", eyebrow: "Wasl Plus", title: "−15 % chez Yassir", text: "Et d’autres réductions avec ton pass Wasl Plus.", cta: "Découvrir", tab: "plus", scene: "car", tone: "mint" },
-  { id: "s-copy", kind: "sponsor", eyebrow: "Sponsorisé · CopyTech", title: "Ton mémoire relié à −30 %", text: "Avec tes pièces, depuis la page Pièces.", cta: "En profiter", tab: "coins", scene: "print", tone: "peach" },
+  { id: "s-metwork", kind: "sponsor", eyebrow: "Sponsorisé · Metwork", title: "−30 % formations & coworking", text: "Formations et espaces de coworking Metwork avec ton pass.", cta: "En profiter", tab: "plus", scene: "laptop", tone: "mint", logo: "/sponsors/metwork.png" },
+  { id: "s-plus", kind: "plus", eyebrow: "Wasl Plus", title: "−15 % chez Yassir", text: "Et des bonus data Djezzy & Ooredoo avec ton pass.", cta: "Découvrir", tab: "plus", scene: "car", tone: "mint", logo: "/sponsors/yassir.png" },
+  { id: "s-djezzy", kind: "sponsor", eyebrow: "Sponsorisé · Djezzy", title: "Bonus +10 Go étudiant", text: "Débloqué pour les membres et actifs sur le campus.", cta: "Voir l’offre", tab: "coins", scene: "laptop", tone: "peach", logo: "/sponsors/djezzy.png" },
   { id: "s-mob", kind: "pack", eyebrow: "Pack", title: "Pack Mobilité", text: "3 trajets partagés et un panier offerts.", cta: "Voir le pack", tab: "coins", scene: "car", tone: "blue" },
 ];

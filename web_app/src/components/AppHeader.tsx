@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, Coins, LayoutDashboard, MessageCircle, Search, Users, X } from "lucide-react";
+import { Check, LayoutDashboard, MessageCircle, Search, Users, X } from "lucide-react";
 import { personPhoto } from "../data/people";
 import { useWaslStore } from "../store/useWaslStore";
 import type { TabKey } from "../types/wasl";
-import { Logo } from "./Brand";
+import { Logo, WaslCoinIcon } from "./Brand";
 
 const PERSONAS = [
   { id: "amira", label: "Amira Benali", hint: "L3 informatique · Wasl Plus" },
@@ -111,7 +111,7 @@ export function AppHeader() {
                 title="Mes pièces : solde, niveau et comment en gagner"
                 aria-label={`Mes pièces : ${persona.coins}`}
               >
-                <Coins className="h-3.5 w-3.5 text-gold" /> {persona.coins}
+                <WaslCoinIcon size={17} /> {persona.coins}
               </button>
             )}
 

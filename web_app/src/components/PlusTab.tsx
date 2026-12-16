@@ -100,11 +100,17 @@ export function PlusTab() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {PLUS_PARTNERS.map((p) => (
             <article key={p.id} className="w-card flex items-center gap-4 p-4">
-              <Illustration
-                scene={p.scene as Scene}
-                tone={p.tone as Tone}
-                className="h-16 w-16 shrink-0 rounded-2xl"
-              />
+              {p.logo ? (
+                <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl border border-line bg-white p-2">
+                  <img src={p.logo} alt={p.name} className="max-h-full max-w-full rounded-lg object-contain" />
+                </div>
+              ) : (
+                <Illustration
+                  scene={p.scene as Scene}
+                  tone={p.tone as Tone}
+                  className="h-16 w-20 shrink-0 rounded-2xl"
+                />
+              )}
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-semibold text-muted">{p.category}</p>
                 <h3 className="text-[15px] font-bold text-ink">{p.name}</h3>

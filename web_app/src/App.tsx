@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { AppHeader } from "./components/AppHeader";
 import { BottomDock } from "./components/BottomDock";
@@ -24,7 +24,8 @@ const pages = {
   WaslBoxTab: () => import("./components/WaslBoxTab").then((m) => ({ default: m.WaslBoxTab })),
   WaslGoTab: () => import("./components/WaslGoTab").then((m) => ({ default: m.WaslGoTab })),
   WaslStayTab: () => import("./components/WaslStayTab").then((m) => ({ default: m.WaslStayTab })),
-  WaslWalletView: () => import("./components/WaslWalletModal").then((m) => ({ default: m.WaslWalletView })),
+  WholesalePoolsTab: () => import("./components/WholesalePoolsTab").then((m) => ({ default: m.WholesalePoolsTab })),
+  BudgetAdvisorTab: () => import("./components/BudgetAdvisorTab").then((m) => ({ default: m.BudgetAdvisorTab })),
 };
 const AdminDashboardPanel = lazy(pages.AdminDashboardPanel);
 const CoinsTab = lazy(pages.CoinsTab);
@@ -37,7 +38,8 @@ const LaCiteView = lazy(pages.LaCiteView);
 const WaslBoxTab = lazy(pages.WaslBoxTab);
 const WaslGoTab = lazy(pages.WaslGoTab);
 const WaslStayTab = lazy(pages.WaslStayTab);
-const WaslWalletView = lazy(pages.WaslWalletView);
+const WholesalePoolsTab = lazy(pages.WholesalePoolsTab);
+const BudgetAdvisorTab = lazy(pages.BudgetAdvisorTab);
 
 /** Once the first screen is ready, fetch the other pages in the background so tab changes stay instant. */
 function usePrefetchPages() {
@@ -51,7 +53,7 @@ function usePrefetchPages() {
 
 // Left-to-right order of the pages, matching the bottom menu, so a page slides in from
 // the side of the tab you moved towards.
-const TAB_ORDER: TabKey[] = ["home", "waslstay", "waslgo", "waslbox", "market", "messages", "profile", "progress", "coins", "plus", "waslwallet", "lacite"];
+const TAB_ORDER: TabKey[] = ["home", "waslstay", "waslgo", "waslbox", "market", "messages", "profile", "progress", "coins", "plus", "pools", "budget", "lacite"];
 
 export default function App() {
   const activeTab = useWaslStore((s) => s.activeTab);
@@ -63,6 +65,39 @@ export default function App() {
 
   // Accessibility settings from the profile apply to the whole page.
   const settings = useWaslStore((s) => s.settings);
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      return window.sessionStorage.getItem("wasl_splash_seen") !== "1";
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!showSplash) return;
+    if (settings.reduceMotion) {
+      setShowSplash(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      try {
+        window.sessionStorage.setItem("wasl_splash_seen", "1");
+      } catch {
+        // ignore
+      }
+      setShowSplash(false);
+    }, 1450);
+    return () => window.clearTimeout(timer);
+  }, [showSplash, settings.reduceMotion]);
+
+  const dismissSplash = () => {
+    try {
+      window.sessionStorage.setItem("wasl_splash_seen", "1");
+    } catch {
+      // ignore
+    }
+    setShowSplash(false);
+  };
   useEffect(() => {
     const html = document.documentElement.classList;
     html.toggle("w-large-text", settings.largeText);
@@ -109,7 +144,13 @@ export default function App() {
           <main key={pageKey} data-scroll className="h-full overflow-y-auto">
             <PageShell>
               <div className="w-page" style={{ "--w-dir": direction.current } as CSSProperties}>
-                <Suspense fallback={<div className="min-h-[60vh]" aria-busy="true" />}>
+                <Suspense
+                  fallback={
+                    <div className="flex min-h-[55vh] items-center justify-center" aria-busy="true">
+                      <img src="/brand/animated/loading-full.gif" alt="Chargement…" className="h-24 w-auto" />
+                    </div>
+                  }
+                >
                   {viewMode === "admin" ? (
                     <AdminDashboardPanel />
                   ) : (
@@ -117,7 +158,8 @@ export default function App() {
                       {activeTab === "profile" && <ProfileTab />}
                       {activeTab === "progress" && <ProgressTab />}
                       {activeTab === "plus" && <PlusTab />}
-                      {activeTab === "waslwallet" && <WaslWalletView />}
+                      {activeTab === "pools" && <WholesalePoolsTab />}
+                      {activeTab === "budget" && <BudgetAdvisorTab />}
                       {activeTab === "messages" && <MessagesTab />}
                       {activeTab === "coins" && <CoinsTab />}
                       {activeTab === "lacite" && <LaCiteView />}
@@ -147,6 +189,19 @@ export default function App() {
       </div>
 
       <TicketQrModal />
+
+      {showSplash && (
+        <div
+          onClick={dismissSplash}
+          className="fixed inset-0 z-[2000] flex items-center justify-center bg-white"
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => e.key === "Escape" && dismissSplash()}
+          aria-label="Bienvenue sur Wasl"
+        >
+          <img src="/brand/animated/splash.gif" alt="Wasl" className="h-44 w-auto sm:h-52" />
+        </div>
+      )}
     </div>
   );
 }

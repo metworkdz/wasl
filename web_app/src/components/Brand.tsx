@@ -21,12 +21,13 @@ export function Logo({ hopKey }: { hopKey?: string }) {
   );
 }
 
-export type SubBrand = "go" | "box" | "stay" | "win" | "wallet";
+export type SubBrand = "go" | "box" | "stay" | "market" | "win" | "wallet";
 
 const SUB_BRAND_NAME: Record<SubBrand, string> = {
   go: "Wasl Go",
   box: "Wasl Box",
   stay: "Wasl Stay",
+  market: "Wasl Market",
   win: "Wasl Win",
   wallet: "Wasl Wallet",
 };
@@ -34,4 +35,18 @@ const SUB_BRAND_NAME: Record<SubBrand, string> = {
 /** Service logo (Wasl Go, Wasl Box…) shown above each page title. */
 export function SubBrandLogo({ brand, className = "h-7" }: { brand: SubBrand; className?: string }) {
   return <img src={`/brand/wasl-${brand}.svg`} alt={SUB_BRAND_NAME[brand]} className={`${className} w-auto`} />;
+}
+
+/** Official Wasl Coin PNG icon. */
+export function WaslCoinIcon({ size = 18, className = "" }: { size?: number; className?: string }) {
+  return (
+    <img
+      src="/brand/wasl-coin.png"
+      alt=""
+      width={size}
+      height={size}
+      aria-hidden="true"
+      className={`inline-block shrink-0 object-contain ${className}`}
+    />
+  );
 }

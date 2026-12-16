@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import rawSeed from "../data/oran_seed.json";
 import { triggerBusSaturationScore } from "../lib/api";
-import type { ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack } from "../types/wasl";
+import type { ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
 import { PACKS, generateStays } from "../data/catalog";
 import { MARKET_SEED, OFFER_SEED } from "../data/market";
 import { HOST_SEED, HOST_SEED_RATING, STAY_REQUEST_SEED, buildHostStay, hostDisplayName } from "../data/hosting";
@@ -16,7 +16,7 @@ export interface ToastNotice {
 
 export interface ClaimedTicket {
   id: string;
-  kind: "waslbox" | "safepod" | "marketplace" | "waslstay" | "pack";
+  kind: "waslbox" | "safepod" | "marketplace" | "waslstay" | "pack" | "pool" | "bus";
   title: string;
   subtitle: string;
   qrPayload: string;
@@ -182,6 +182,22 @@ interface WaslState {
   activeTicket: ClaimedTicket | null;
   studentsRedirectedToday: number;
   wastePreventedDaToday: number;
+  boxMode: "boxes" | "pools";
+  setBoxMode: (mode: "boxes" | "pools") => void;
+  openWholesalePools: () => void;
+  wholesalePools: WholesalePool[];
+  joinWholesalePool: (poolId: string, contributionDa?: number) => void;
+  leaveWholesalePool: (poolId: string) => void;
+  openPoolTicket: (poolId: string) => void;
+  createWholesalePool: (draft: {
+    title: string;
+    category: WholesaleCategory;
+    shareDa: number;
+    targetMembers: 5 | 10;
+    pickupSpot: string;
+  }) => void;
+  etuBusReservations: Record<string, string[]>;
+  reserveEtuBus: (slotId: string, lineLabel: string, departureTime: string, routeLabel: string) => void;
 
   marketItems: MarketItem[];
   addMarketItem: (input: Omit<MarketItem, "id" | "sellerName" | "ownerId" | "postedLabel">) => void;
@@ -232,7 +248,6 @@ interface WaslState {
   switchPersona: (personaId: string) => void;
   toggleBnatSafe: () => void;
   toggleViewMode: (mode?: ViewMode) => void;
-  setWalletModalOpen: (open: boolean) => void;
   setWinModalOpen: (open: boolean) => void;
   setLaCiteOpen: (open: boolean) => void;
   clearActiveTicket: () => void;
@@ -277,6 +292,98 @@ const initialPersonas: Record<string, Persona> = Object.fromEntries(
 
 const DAILY_CAP = 60;
 const WEEKLY_CAP = 250;
+
+const round50 = (n: number) => Math.round(n / 50) * 50;
+
+export const POOL_TEMPLATE_ITEMS: Record<WholesaleCategory, WholesaleItemLine[]> = {
+  courses: [
+    { name: "Pâtes 500 g", iconKey: "wheat", soloQty: "2 paquets", poolQty: "3 paquets", bonusLabel: "+1 gratuit" },
+    { name: "Huile végétale 1 L", iconKey: "droplet", soloQty: "1 bouteille", poolQty: "2 bouteilles", bonusLabel: "+1 L" },
+    { name: "Thon à l’huile", iconKey: "fish", soloQty: "2 boîtes", poolQty: "4 boîtes", bonusLabel: "+2 boîtes" },
+    { name: "Lentilles sèches", iconKey: "package", soloQty: "1 kg", poolQty: "1,5 kg", bonusLabel: "+500 g" },
+  ],
+  petit_dej: [
+    { name: "Café moulu 250 g", iconKey: "coffee", soloQty: "1 paquet", poolQty: "2 paquets", bonusLabel: "+1 gratuit" },
+    { name: "Lait en poudre 500 g", iconKey: "droplet", soloQty: "1 sachet", poolQty: "2 sachets", bonusLabel: "+500 g" },
+    { name: "Biscuits & galettes", iconKey: "wheat", soloQty: "3 paquets", poolQty: "5 paquets", bonusLabel: "+2 paquets" },
+    { name: "Confiture / miel", iconKey: "apple", soloQty: "1 pot", poolQty: "2 pots", bonusLabel: "+1 pot" },
+  ],
+  examens: [
+    { name: "Café & thé en sachet", iconKey: "coffee", soloQty: "1 boîte", poolQty: "2 boîtes", bonusLabel: "+1 boîte" },
+    { name: "Dattes & fruits secs", iconKey: "apple", soloQty: "400 g", poolQty: "700 g", bonusLabel: "+300 g" },
+    { name: "Bouteilles d’eau 1,5 L", iconKey: "droplet", soloQty: "1 pack (6)", poolQty: "2 packs (12)", bonusLabel: "+6 bouteilles" },
+    { name: "Barres & biscuits", iconKey: "wheat", soloQty: "4 pièces", poolQty: "7 pièces", bonusLabel: "+3 offerts" },
+  ],
+  hygiene: [
+    { name: "Lessive liquide 2 L", iconKey: "sparkles", soloQty: "1 bidon", poolQty: "2 bidons", bonusLabel: "+2 L" },
+    { name: "Savon & gel douche", iconKey: "droplet", soloQty: "2 unités", poolQty: "4 unités", bonusLabel: "+2 unités" },
+    { name: "Papier & essuie-tout", iconKey: "package", soloQty: "1 lot", poolQty: "2 lots", bonusLabel: "+1 lot" },
+    { name: "Liquide vaisselle", iconKey: "sparkles", soloQty: "1 flacon", poolQty: "2 flacons", bonusLabel: "+1 gratuit" },
+  ],
+};
+
+const INITIAL_WHOLESALE_POOLS: WholesalePool[] = [
+  {
+    id: "pool-belgaid-1",
+    title: "Courses de base du mois",
+    category: "courses",
+    organizerName: "Yasmine B.",
+    pickupSpot: "Résidence Belgaïd Bloc C",
+    deadlineLabel: "Clôture ce soir · 21 h",
+    shareDa: 2000,
+    retailValueDa: 2780,
+    discountPct: 28,
+    targetMembers: 10,
+    currentMembers: 9,
+    joinedBy: ["yasmine_b", "nadia_k", "meriem_s", "sara_04"],
+    items: POOL_TEMPLATE_ITEMS.courses,
+  },
+  {
+    id: "pool-usto-2",
+    title: "Pack petit-déj & café",
+    category: "petit_dej",
+    organizerName: "Karim M.",
+    pickupSpot: "USTO-MB Porte 1",
+    deadlineLabel: "Clôture demain · 17 h",
+    shareDa: 1500,
+    retailValueDa: 2050,
+    discountPct: 27,
+    targetMembers: 10,
+    currentMembers: 7,
+    joinedBy: ["karim_m", "adel_h"],
+    items: POOL_TEMPLATE_ITEMS.petit_dej,
+  },
+  {
+    id: "pool-bir-3",
+    title: "Pack examens & révisions",
+    category: "examens",
+    organizerName: "Lina R.",
+    pickupSpot: "Bir El Djir · Cité U",
+    deadlineLabel: "Plus que 1 place",
+    shareDa: 1000,
+    retailValueDa: 1250,
+    discountPct: 20,
+    targetMembers: 5,
+    currentMembers: 4,
+    joinedBy: ["lina_r", "walid_t"],
+    items: POOL_TEMPLATE_ITEMS.examens,
+  },
+  {
+    id: "pool-usto-4",
+    title: "Hygiène & lessive résidence",
+    category: "hygiene",
+    organizerName: "Sofiane K.",
+    pickupSpot: "Résidence USTO Pavillon B",
+    deadlineLabel: "Livraison jeudi",
+    shareDa: 1500,
+    retailValueDa: 2000,
+    discountPct: 25,
+    targetMembers: 10,
+    currentMembers: 6,
+    joinedBy: ["sofiane_k", "amine_z"],
+    items: POOL_TEMPLATE_ITEMS.hygiene,
+  },
+];
 
 // The demo keeps what you did (offers, messages, listings, favourites) in this browser only, so a reload does not wipe it.
 // Nothing is sent anywhere. Bump the version when the seed data changes shape: old saves are then ignored.
@@ -342,6 +449,245 @@ export const useWaslStore = create<WaslState>()(
   activeTicket: null,
   studentsRedirectedToday: 148,
   wastePreventedDaToday: 15960,
+  boxMode: "boxes",
+  setBoxMode: (mode) => set({ boxMode: mode }),
+  openWholesalePools: () => set({ activeTab: "waslbox", viewMode: "student", boxMode: "pools" }),
+  wholesalePools: structuredClone(INITIAL_WHOLESALE_POOLS),
+  etuBusReservations: {},
+
+  reserveEtuBus: (slotId, lineLabel, departureTime, routeLabel) => {
+    const state = get();
+    const persona = state.personas[state.activePersonaId];
+    if (!persona || persona.isAdmin) return;
+    const list = state.etuBusReservations[slotId] ?? [];
+    const ticket: ClaimedTicket = {
+      id: `bus-qr-${Date.now()}`,
+      kind: "bus",
+      title: "Pass Bus ETU · Réservili",
+      subtitle: `${lineLabel} · départ ${departureTime}`,
+      qrPayload: `WASL-RESERVILI|${slotId}|${persona.id}|${departureTime}`,
+      amountPaidLabel: `0 DA · Pass ONOU · ${routeLabel}`,
+      badgeText: "Réservili ETU",
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+    if (list.includes(persona.id)) {
+      set({ activeTicket: ticket });
+      return;
+    }
+
+    const dailyRoom = Math.max(0, DAILY_CAP - persona.dailyCoinsEarned);
+    const weeklyRoom = Math.max(0, WEEKLY_CAP - persona.weeklyCoinsEarned);
+    const grantedCoins = Math.min(5, dailyRoom, weeklyRoom);
+    const grantedXp = 5;
+
+    set((s) => ({
+      etuBusReservations: {
+        ...s.etuBusReservations,
+        [slotId]: [...list, persona.id],
+      },
+      personas: {
+        ...s.personas,
+        [persona.id]: {
+          ...persona,
+          xp: persona.xp + grantedXp,
+          coins: persona.coins + grantedCoins,
+          dailyCoinsEarned: persona.dailyCoinsEarned + grantedCoins,
+          weeklyCoinsEarned: persona.weeklyCoinsEarned + grantedCoins,
+          xpLedger: [
+            {
+              id: `xp-${Date.now()}`,
+              action: "etu_bus_reserve",
+              label: `Réservili ETU : ${routeLabel} (${departureTime})`,
+              xpDelta: grantedXp,
+              coinsDelta: grantedCoins,
+              peerId: slotId,
+              timestamp: new Date().toISOString(),
+            },
+            ...persona.xpLedger,
+          ],
+        },
+      },
+      activeTicket: ticket,
+    }));
+
+    get().pushToast({
+      title: `Place ETU réservée (${departureTime})`,
+      detail: `Pass Réservili prêt · +${grantedCoins} pièces et +${grantedXp} points.`,
+      tone: "mint",
+    });
+  },
+
+  joinWholesalePool: (poolId, contributionDa) => {
+    const state = get();
+    const persona = state.personas[state.activePersonaId];
+    const pool = state.wholesalePools.find((p) => p.id === poolId);
+    if (!pool || !persona || persona.isAdmin) return;
+    if (pool.joinedBy.includes(persona.id)) {
+      get().openPoolTicket(poolId);
+      return;
+    }
+    const remainingSlots = Math.max(0, pool.targetMembers - pool.currentMembers);
+    if (remainingSlots <= 0) {
+      get().pushToast({ title: "Groupe complet", detail: "Ce groupe a déjà atteint son objectif.", tone: "teal" });
+      return;
+    }
+
+    const contrib = Math.max(pool.shareDa, contributionDa ?? pool.shareDa);
+    const partsUsed = Math.min(remainingSlots, Math.max(1, Math.round(contrib / Math.max(1, pool.shareDa))));
+    const effectiveContrib = partsUsed * pool.shareDa;
+    const valueReceivedDa = round50(pool.retailValueDa * partsUsed);
+    const savedDa = Math.max(0, valueReceivedDa - effectiveContrib);
+
+    const nextMembers = pool.currentMembers + partsUsed;
+    const unlocked = nextMembers >= pool.targetMembers;
+    const dailyRoom = Math.max(0, DAILY_CAP - persona.dailyCoinsEarned);
+    const weeklyRoom = Math.max(0, WEEKLY_CAP - persona.weeklyCoinsEarned);
+    const grantedCoins = Math.min(25, dailyRoom, weeklyRoom);
+    const grantedXp = 20;
+
+    const ledgerEntry = {
+      id: `xp-${Date.now()}`,
+      action: "wholesale_pool_join",
+      label: `Achat groupé : ${pool.title}`,
+      xpDelta: grantedXp,
+      coinsDelta: grantedCoins,
+      peerId: pool.id,
+      timestamp: new Date().toISOString(),
+    };
+
+    set((s) => ({
+      wholesalePools: s.wholesalePools.map((p) =>
+        p.id === poolId
+          ? {
+              ...p,
+              currentMembers: nextMembers,
+              joinedBy: [...p.joinedBy, persona.id],
+              joinedContributions: { ...(p.joinedContributions ?? {}), [persona.id]: effectiveContrib },
+              deadlineLabel: unlocked ? "Tarif gros débloqué" : p.deadlineLabel,
+            }
+          : p,
+      ),
+      personas: {
+        ...s.personas,
+        [persona.id]: {
+          ...persona,
+          xp: persona.xp + grantedXp,
+          coins: persona.coins + grantedCoins,
+          dailyCoinsEarned: persona.dailyCoinsEarned + grantedCoins,
+          weeklyCoinsEarned: persona.weeklyCoinsEarned + grantedCoins,
+          bourseSavedDa: persona.bourseSavedDa + savedDa,
+          xpLedger: [ledgerEntry, ...persona.xpLedger],
+        },
+      },
+      activeTicket: unlocked
+        ? {
+            id: `pool-qr-${Date.now()}`,
+            kind: "pool",
+            title: "Tarif gros débloqué !",
+            subtitle: `${pool.title} · retrait ${pool.pickupSpot}`,
+            qrPayload: `WASL-POOL|${pool.id}|${persona.id}|GROS-${effectiveContrib}DA`,
+            amountPaidLabel: `${effectiveContrib.toLocaleString("fr-FR")} DA → ${valueReceivedDa.toLocaleString("fr-FR")} DA de courses`,
+            badgeText: `Tarif gros −${pool.discountPct} %`,
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          }
+        : s.activeTicket,
+    }));
+
+    get().pushToast(
+      unlocked
+        ? {
+            title: `Tarif gros débloqué ! (+${savedDa.toLocaleString("fr-FR")} DA gagnés)`,
+            detail: `Groupe complet (${nextMembers}/${pool.targetMembers}) · +${grantedCoins} pièces et +${grantedXp} points.`,
+            tone: "mint",
+          }
+        : {
+            title: `Place réservée (${nextMembers}/${pool.targetMembers})`,
+            detail: `Ta mise de ${effectiveContrib.toLocaleString("fr-FR")} DA vaut ${valueReceivedDa.toLocaleString("fr-FR")} DA dès que le groupe est plein.`,
+            tone: "mint",
+          },
+    );
+  },
+
+  leaveWholesalePool: (poolId) => {
+    const state = get();
+    const persona = state.personas[state.activePersonaId];
+    const pool = state.wholesalePools.find((p) => p.id === poolId);
+    if (!pool || !persona || !pool.joinedBy.includes(persona.id)) return;
+    if (pool.currentMembers >= pool.targetMembers) return;
+
+    const myContrib = pool.joinedContributions?.[persona.id] ?? pool.shareDa;
+    const partsUsed = Math.max(1, Math.round(myContrib / Math.max(1, pool.shareDa)));
+
+    set((s) => ({
+      wholesalePools: s.wholesalePools.map((p) => {
+        if (p.id !== poolId) return p;
+        const nextContribs = { ...(p.joinedContributions ?? {}) };
+        delete nextContribs[persona.id];
+        return {
+          ...p,
+          currentMembers: Math.max(0, p.currentMembers - partsUsed),
+          joinedBy: p.joinedBy.filter((id) => id !== persona.id),
+          joinedContributions: nextContribs,
+        };
+      }),
+    }));
+    get().pushToast({
+      title: "Sorti du groupe",
+      detail: "Ta place a été libérée pour un autre étudiant.",
+      tone: "teal",
+    });
+  },
+
+  openPoolTicket: (poolId) => {
+    const state = get();
+    const persona = state.personas[state.activePersonaId];
+    const pool = state.wholesalePools.find((p) => p.id === poolId);
+    if (!pool || !persona) return;
+    const myContrib = pool.joinedContributions?.[persona.id] ?? pool.shareDa;
+    const parts = Math.max(1, Math.round(myContrib / Math.max(1, pool.shareDa)));
+    const myValue = round50(pool.retailValueDa * parts);
+    set({
+      activeTicket: {
+        id: `pool-qr-${Date.now()}`,
+        kind: "pool",
+        title: pool.currentMembers >= pool.targetMembers ? "Tarif gros débloqué !" : "Place réservée dans le groupe",
+        subtitle: `${pool.title} · retrait ${pool.pickupSpot}`,
+        qrPayload: `WASL-POOL|${pool.id}|${persona.id}|GROS-${myContrib}DA`,
+        amountPaidLabel: `${myContrib.toLocaleString("fr-FR")} DA → ${myValue.toLocaleString("fr-FR")} DA de courses`,
+        badgeText: `Tarif gros −${pool.discountPct} %`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      },
+    });
+  },
+
+  createWholesalePool: (draft) => {
+    const persona = get().personas[get().activePersonaId];
+    if (!persona || persona.isAdmin) return;
+    const discountPct = draft.targetMembers === 10 ? 28 : 18;
+    const retailValueDa = round50(draft.shareDa / (1 - discountPct / 100));
+    const newPool: WholesalePool = {
+      id: `pool-u-${Date.now()}`,
+      title: draft.title.trim() || "Achat groupé du campus",
+      category: draft.category,
+      organizerName: persona.name.split(" ")[0],
+      organizerId: persona.id,
+      pickupSpot: draft.pickupSpot,
+      deadlineLabel: "Ouvert · 48 h",
+      shareDa: draft.shareDa,
+      retailValueDa,
+      discountPct,
+      targetMembers: draft.targetMembers,
+      currentMembers: 1,
+      joinedBy: [persona.id],
+      items: POOL_TEMPLATE_ITEMS[draft.category],
+    };
+    set((s) => ({ wholesalePools: [newPool, ...s.wholesalePools] }));
+    get().pushToast({
+      title: "Groupe d’achat ouvert !",
+      detail: `Objectif ${(draft.shareDa * draft.targetMembers).toLocaleString("fr-FR")} DA · chacun reçoit ${retailValueDa.toLocaleString("fr-FR")} DA de valeur.`,
+      tone: "mint",
+    });
+  },
 
   setBackendOnline: (online) => set({ backendOnline: online }),
   setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: value } })),
@@ -624,9 +970,6 @@ export const useWaslStore = create<WaslState>()(
     set({ viewMode: next });
   },
 
-  setWalletModalOpen: (open) => {
-    if (open) set({ activeTab: "waslwallet", viewMode: "student" });
-  },
   setWinModalOpen: (open) => {
     if (open) set({ activeTab: "coins", viewMode: "student" });
   },
@@ -1409,7 +1752,21 @@ export const useWaslStore = create<WaslState>()(
         laCiteAlerts: s.laCiteAlerts,
         studentsRedirectedToday: s.studentsRedirectedToday,
         wastePreventedDaToday: s.wastePreventedDaToday,
+        wholesalePools: s.wholesalePools,
+        etuBusReservations: s.etuBusReservations,
       }),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<WaslState>;
+        return {
+          ...currentState,
+          ...persisted,
+          etuBusReservations: persisted.etuBusReservations ?? {},
+          wholesalePools:
+            persisted.wholesalePools && persisted.wholesalePools.length > 0
+              ? persisted.wholesalePools
+              : structuredClone(INITIAL_WHOLESALE_POOLS),
+        };
+      },
     },
   ),
 );

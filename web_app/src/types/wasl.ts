@@ -1,5 +1,6 @@
 // market = student-to-student resale (Marketplace). coins = coins balance, how to earn them and the
 // partner rewards. messages = inbox. progress = level and points details, plus = Wasl Plus.
+// pools = Achats groupés (wholesale group buying).
 export type TabKey =
   | "home"
   | "profile"
@@ -8,7 +9,8 @@ export type TabKey =
   | "waslgo"
   | "waslbox"
   | "waslstay"
-  | "waslwallet"
+  | "pools"
+  | "budget"
   | "market"
   | "coins"
   | "messages"
@@ -322,4 +324,73 @@ export interface TrustStatus {
   canRequestWaslStay: boolean;
   unlockedVia: "earned" | "mobility_vouch" | "locked";
   lockReasons: string[];
+}
+
+export type WholesaleCategory = "courses" | "petit_dej" | "examens" | "hygiene";
+
+export type WholesaleIconKey = "wheat" | "droplet" | "fish" | "coffee" | "apple" | "package" | "sparkles";
+
+export interface WholesaleItemLine {
+  name: string;
+  iconKey: WholesaleIconKey;
+  soloQty: string;
+  poolQty: string;
+  bonusLabel: string;
+}
+
+export interface WholesalePool {
+  id: string;
+  title: string;
+  category: WholesaleCategory;
+  organizerName: string;
+  organizerId?: string;
+  pickupSpot: string;
+  deadlineLabel: string;
+  shareDa: number;
+  retailValueDa: number;
+  discountPct: number;
+  targetMembers: number;
+  currentMembers: number;
+  joinedBy: string[];
+  joinedContributions?: Record<string, number>;
+  items: WholesaleItemLine[];
+}
+
+export interface RankedPoolScore {
+  poolId: string;
+  score: number;
+  urgencyTag: string | null;
+}
+
+export type StayReasonCategory = "examens" | "stage" | "soutenance" | "urgence";
+
+export interface StayReasonCheckResult {
+  approved: boolean;
+  priority: "high" | "normal" | "blocked";
+  hostSummary: string;
+  feedback: string;
+  latencyMs: number;
+}
+
+export type LivingMode = "cite_u" | "famille" | "coloc";
+
+export interface PricePredictionItem {
+  id: string;
+  name: string;
+  retailDa: number;
+  waslDa: number;
+  trendLabel: string;
+  actionLabel: string;
+  tab: TabKey;
+  category: "gros" | "food" | "transport";
+}
+
+export interface AdvisorChatReply {
+  reply: string;
+  suggested_tab?: TabKey | null;
+  cta_label?: string | null;
+  model?: string;
+  cached: boolean;
+  pii_stripped: boolean;
+  latency_ms: number;
 }

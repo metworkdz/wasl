@@ -1,7 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { BedDouble, Car, Check, ChevronRight, Coins, Crown, Megaphone, Trophy, UtensilsCrossed } from "lucide-react";
+import { BedDouble, Car, Check, ChevronRight, Crown, Megaphone, Trophy, UtensilsCrossed } from "lucide-react";
+import { PLUS_PARTNERS } from "../data/catalog";
 import { computeTrustStatus, useWaslStore } from "../store/useWaslStore";
 import type { TabKey } from "../types/wasl";
+import { WaslCoinIcon } from "./Brand";
 import { PackCard, PerkCard } from "./cards";
 import { EmptyState, PageIntro, RailSection, matchesQuery } from "./ui";
 
@@ -83,8 +85,8 @@ export function CoinsTab() {
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="w-raise rounded-3xl bg-night p-6 text-white">
           <div className="flex items-center gap-4">
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-sun/20">
-              <Coins className="h-8 w-8 text-sun" />
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10">
+              <WaslCoinIcon size={38} />
             </span>
             <div>
               <p className="text-4xl leading-none font-bold tabular-nums">{persona.coins}</p>
@@ -225,6 +227,45 @@ export function CoinsTab() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* Offres sponsors avec logos */}
+      <section className="space-y-4">
+        <div className="flex items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold tracking-tight text-ink sm:text-[22px]">Offres partenaires</h2>
+            <p className="text-sm text-muted">Réductions étudiantes financées par nos sponsors officiels</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("plus")}
+            className="shrink-0 whitespace-nowrap text-sm font-semibold text-ink underline underline-offset-4"
+          >
+            Tout voir
+          </button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {PLUS_PARTNERS.filter((p) => p.logo).map((partner) => (
+            <button
+              key={partner.id}
+              type="button"
+              onClick={() => setActiveTab("plus")}
+              className="w-card flex items-center gap-3.5 p-3.5 text-left transition hover:-translate-y-0.5"
+            >
+              <div className="flex h-14 w-16 shrink-0 items-center justify-center rounded-2xl border border-line bg-white p-1.5">
+                <img src={partner.logo} alt={partner.name} className="max-h-full max-w-full rounded-lg object-contain" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold text-muted">{partner.category}</p>
+                <p className="truncate text-sm font-bold text-ink">{partner.name}</p>
+                <p className="line-clamp-1 text-xs text-body">{partner.detail}</p>
+              </div>
+              <span className="shrink-0 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-bold text-leaf-deep">
+                {partner.discount}
+              </span>
+            </button>
+          ))}
         </div>
       </section>
 
