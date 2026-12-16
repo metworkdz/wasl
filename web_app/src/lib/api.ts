@@ -283,7 +283,7 @@ export function getOranPricePredictionsLocal(
       name: "USTO ↔ Belgaïd",
       retailDa: 600,
       waslDa: livingMode === "famille" ? 150 : 40,
-      trendLabel: "0 DA Bus ETU",
+      trendLabel: "Tram et Wasl Go",
       actionLabel: "Trajets",
       tab: "waslgo",
       category: "transport",
@@ -345,9 +345,9 @@ export async function sendAdvisorChat(
       return {
         online: false,
         data: {
-          reply: `بميزانية ${budgetDa.toLocaleString("fr-FR")} دج: تفادى الـ VTC (600 دج). استعمل Bus ETU (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج باش توفر حتى 1 800 دج فالشهر.`,
+          reply: `بميزانية ${budgetDa.toLocaleString("fr-FR")} دج: تفادى الـ VTC (600 دج). استعمل الترام ولا قسّم طاكسي Wasl Go بـ 150 دج باش توفر حتى 1 800 دج فالشهر.`,
           suggested_tab: "waslgo",
-          cta_label: "Voir Bus ETU & Trajets",
+          cta_label: "Voir les trajets",
           model: "Wasl Éco (hors ligne)",
           cached: true,
           pii_stripped: true,
@@ -390,7 +390,7 @@ export async function sendAdvisorChat(
     return {
       online: false,
       data: {
-        reply: `توزيع ذكي لـ ${budgetDa.toLocaleString("fr-FR")} دج: خصّص ${grosPart.toLocaleString("fr-FR")} دج لـ En gros (تولي ${grosVal.toLocaleString("fr-FR")} دج قفة)، واستعمل Resto U + Paniers المساء + Bus ETU بـ 0 دج.`,
+        reply: `توزيع ذكي لـ ${budgetDa.toLocaleString("fr-FR")} دج: خصّص ${grosPart.toLocaleString("fr-FR")} دج لـ En gros (تولي ${grosVal.toLocaleString("fr-FR")} دج قفة)، واستعمل Resto U + Paniers المساء.`,
         suggested_tab: "pools",
         cta_label: "Voir En gros (−28 %)",
         model: "Wasl Éco (hors ligne)",

@@ -306,7 +306,7 @@ def score_engine(req: ScoreRequest) -> dict[str, Any]:
                 "name": "USTO ↔ Belgaïd",
                 "retailDa": 600,
                 "waslDa": 150 if req.living_mode == "famille" else 40,
-                "trendLabel": "0 DA Bus ETU",
+                "trendLabel": "Tram et Wasl Go",
                 "actionLabel": "Trajets",
                 "tab": "waslgo",
                 "category": "transport",
@@ -521,10 +521,10 @@ def _offline_advisor_reply(
         return {
             "reply": (
                 f"{vtc_note}تفادى الـ VTC (600 دج للرحلة). "
-                "استعمل Bus ETU (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج — توفر حتى 1 800 دج فالشهر."
+                "استعمل الترام ولا قسّم طاكسي Wasl Go بـ 150 دج — توفر حتى 1 800 دج فالشهر."
             ),
             "suggested_tab": "waslgo",
-            "cta_label": "Voir Bus ETU & Trajets",
+            "cta_label": "Voir les trajets",
         }
     if any(k in low for k in ("جملة", "gros", "شراء", "courses", "pack", "قضيان")):
         boosted = round((budget_da * 0.5) / 0.72)
@@ -555,7 +555,7 @@ def _offline_advisor_reply(
     return {
         "reply": (
             f"{cliff_hint}توزيع ذكي لـ {_fmt_da(budget_da)} دج ({mode_txt} · Niveau {tier} · {coins} Coins): خصّص {_fmt_da(gros_part)} دج لـ En gros (تولي {_fmt_da(gros_val)} دج قفة)، "
-            "استغل Resto U (1,20 دج) + Paniers المساء (150 دج)، وخلي Bus ETU بـ 0 دج."
+            "استغل Resto U (1,20 دج) + Paniers المساء (150 دج)."
         ),
         "suggested_tab": "pools",
         "cta_label": "Voir En gros (−28 %)",
@@ -598,7 +598,7 @@ def _post_opendunes_ipv4(payload: dict[str, Any], api_key: str, timeout: float =
 def _infer_cta(message: str, reply: str) -> tuple[str | None, str | None]:
     combined = f"{message} {reply}".lower()
     if any(k in combined for k in ("transport", "vtc", "bus", "tram", "yassir", "belgaid", "ترونسبور", "طاكسي", "نقل", "باص", "ترام")):
-        return "waslgo", "Voir Bus ETU & Trajets"
+        return "waslgo", "Voir les trajets"
     if any(k in combined for k in ("panier", "resto", "قفة", "مطعم", "سناك", "توفير", "مخبز")):
         return "waslbox", "Voir les Paniers"
     if any(k in combined for k in ("défi", "pièces", "coin", "pack", "تحدي", "نقاط")):
@@ -672,7 +672,7 @@ def ai_budget_chat(req: ChatAdvisorRequest, request: Request) -> dict[str, Any]:
             "Utilise uniquement le parler algérien/oranais naturel : راك تصرف، دروك، ياسر، كيما، خويا/ختي، مليح/هايل، واش، وين، تاع، صحا، طاكسي، كوس/بيس، قفة، بورصة، دج. "
             "Si l'étudiant écrit en français, réponds en français clair d'Algérie. "
             "Repères Oran 2026 : bourse 2 000 DA/mois, Resto U 1,20 DA, Paniers soir 150 DA (−62 % vs snack 400 DA), "
-            "En gros −28 % (2 000 DA -> 2 780 DA), Bus ETU 0 DA, Tram 40 DA (600 DA/mois), VTC 600 DA vs Wasl Go 150 DA. "
+            "En gros −28 % (2 000 DA -> 2 780 DA), Tram 40 DA (600 DA/mois), VTC 600 DA vs Wasl Go 150 DA. "
             f"Budget anonyme : {req.budget_da} DA/mois, {mode_fr}. {ctx_line}"
             "Adapte tes conseils directement à sa situation (jours restants avant la bourse, fuite VTC/snacks, coins/tier). "
             "Réponds en 2 ou 3 phrases directes, avec des montants précis en DA et zéro texte JSON."

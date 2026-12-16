@@ -242,7 +242,7 @@ export function BudgetAdvisorTab() {
           id: "transport",
           label: "Bus & Trajets",
           amount: transport,
-          hint: livingMode === "cite_u" ? "Bus ETU 0 DA" : "Tram + Wasl Go",
+          hint: "Tram + Wasl Go",
           barClass: "bg-sun",
           iconBg: "bg-sun/20 text-sun",
           icon: Bus,

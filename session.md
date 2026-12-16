@@ -104,6 +104,7 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 ### 2026-12-16 — Bus reservation (Réservili) removed from Wasl Go
 - Requested by the user. `Bus & tram` is now only the trip planner (départ/arrivée, journeys with duration, price and correspondances, line map). Removed the "Réservili · Bus ETU" seat-booking block from `components/BusView.tsx`, and `etuBusReservations` / `reserveEtuBus` (state, action, persistence) from `store/useWaslStore.ts`. Old saved demo data with that key is simply ignored.
 - Removed the word "Réservili" from the budget coach fallback texts (`web_app/src/lib/api.ts`) and from `ml_engine/main.py` (text only; **the API on Vercel needs a redeploy to show it**, together with the earlier seed change). "Bus ETU 0 DA (pass ONOU)" is still mentioned as budget advice; say if that should go too.
+- Also removed the "Bus ETU 0 DA (pass ONOU)" budget advice (Budget & Prix IA card hint and trend label, coach fallback replies and CTA label in `lib/api.ts` and `ml_engine/main.py`); the budget card now says "Tram + Wasl Go". Resto U "Subventionné ONOU" is unchanged.
 - Pitch deck: bus slide rewritten (planner, correspondances, price shown), new bus screenshot, universities card "Transport" now cites stop crowding; republished. `tsc` and build pass. Nothing pushed.
 
 ### 2026-12-16 — Pitch deck rebuilt, Y Combinator style, Satoshi, new screenshots (deck artifact only)
