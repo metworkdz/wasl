@@ -1,11 +1,11 @@
 import { MARK_DOT, MARK_TILE, MARK_W } from "./brandPaths";
 
-/** The Wasl app mark (green tile, navy W, orange dot). Change `hopKey` to make the dot hop. */
+/** The Wasl app mark (green tile, white W, orange dot). Change `hopKey` to make the dot hop. */
 export function WaslMark({ size = 36, hopKey }: { size?: number; hopKey?: string }) {
   return (
     <svg viewBox="0 0 461 461" width={size} height={size} aria-hidden="true" className="w-mark shrink-0">
       <path fill="#10B981" d={MARK_TILE} />
-      <path fill="#00293B" d={MARK_W} />
+      <path fill="#FFFFFF" d={MARK_W} />
       <circle key={hopKey} className="w-mark-dot" fill="#EC9A29" cx={MARK_DOT.cx} cy={MARK_DOT.cy} r={MARK_DOT.r} />
     </svg>
   );

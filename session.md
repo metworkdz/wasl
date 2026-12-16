@@ -93,6 +93,12 @@ Running log of every change Claude Code makes to this project. **Read this first
 
 ## Log
 
+### 2026-12-16 — Phase 2 (round 2): white W on the green icon
+- **W is now white** (`#FFFFFF`), tile `#10B981` and orange dot unchanged, all other lettering stays navy `#00293B`: `web_app/public/brand/wasl-icon.svg` (this is the favicon), `wasl-logo.svg` and `wasl-wordmark.svg` (the W path `M106.87,118.372…`; the wordmark's tile is outside its viewBox, changed for consistency), and `WaslMark` in `components/Brand.tsx` (animated header mark). Not changed: service logos (`wasl-stay/go/box/win/wallet`), `wasl-stacked.svg` (no tile), `wasl-logo-white.svg` (already white W). Home's decorative green `MARK_W` stays.
+- **PNG icons regenerated** from the new SVG with macOS `qlmanage`: `icon-192.png`, `icon-512.png`; `apple-touch-icon.png` is now an opaque full-bleed green square (iOS shows transparent corners as black); new `icon-maskable-512.png` (mark at 80 % in the safe zone) used by `manifest.webmanifest`. `og-image.png` already used the white-W logo: unchanged.
+- **Cache fix**: `index.html` links carry `?v=2` (favicon, apple-touch-icon, manifest; manifest icons too). `vercel.json`: `/brand/*` now `max-age=3600, must-revalidate` (was 1 year immutable); fonts and photos stay immutable. Bump `?v=` if an icon changes again.
+- Checked: header mark renders white W on green; favicon SVG has no navy; tsc + build pass. White on `#10B981` is about 2.5:1, fine for a logo only (body text on green stays navy). Committed on `update-2`, not pushed.
+
 ### 2026-12-16 — Phase 1 (round 2): baskets are not free
 - Decision: food baskets are paid (reduced bakery price at pickup). Pricing rule in "Current state" rewritten; the open question is closed. Work is on branch `update-2` (not pushed): a push to `main` deploys production.
 - `cards.tsx`: a basket with price 0 (solidarity mode) now shows "Payé par un partenaire" instead of "Gratuit". `WaslBoxTab.tsx`: the solidarity switch says "Un partenaire paie ton panier" instead of "Tes paniers sont gratuits". `ProfileTab.tsx`: hint now "Un sponsor paie ton panier, même code au comptoir".
