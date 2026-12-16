@@ -1,0 +1,32 @@
+{
+  "student_coach": {
+    "amira": {
+      "headline": "راك توفري 3,850 دج هاد الشهر — البورصة تاعك ولات تخدم 1.42x!",
+      "nudge": "كملي 1 SafePod لـ Belgaid غدوة الصباح (84 دج برك) باش تغلقي التحدي وتدي +35 Coins فـ WaslWin.",
+      "cta_label": "Open WaslGo SafePod",
+      "cta_tab": "waslgo"
+    },
+    "yacine": {
+      "headline": "الـ VTC والماكلة برا راهم ياكلو 72% من البورصة تاعك!",
+      "nudge": "توقف على 600 دج VTC وحدك — ادخل SafePod USTO–Belgaid بـ 150 دج وخود قفة تاع 150 دج فالليل باش تربح +1,650 دج هاد السيمانة.",
+      "cta_label": "Join SafePod & Save 450 DA",
+      "cta_tab": "waslgo"
+    },
+    "default": {
+      "headline": "ذكاء جماعي: 10 طلبة = قوة شرائية مضاعفة",
+      "nudge": "استعمل WaslGo و WaslBox ثلاث مرات هاد السيمانة باش ترفع ثقة الحساب للـ Tier 2 وتفتح استضافة WaslStay.",
+      "cta_label": "Explore WaslBox Drops",
+      "cta_tab": "waslbox"
+    }
+  },
+  "admin_digest": {
+    "default": {
+      "title": "La Cité (لاسيتي) — 24h Operational Priority Brief",
+      "bullets": [
+        "1. Transport Chokepoint (420 students impacted): USTO Gate 1 saturation crossed 0.80 EWMA; redirect departing students to SETRAM USTO & SafePod #103.",
+        "2. Catering Waste Prevention (15,960 DA saved tonight): Thursday Exodus lowered Resto U dinner turnout by ~42%; push Sunset WaslBox alert at 18:30.",
+        "3. Verified Maintenance Dispatch (5/5 peers confirmed): Residence Belgaid Bloc B hot-water pressure drop verified within 18 min — dispatch plumbing team."
+      ]
+    }
+  }
+}

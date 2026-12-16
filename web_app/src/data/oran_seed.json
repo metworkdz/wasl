@@ -1,0 +1,786 @@
+{
+  "meta": {
+    "brand": "Wasl | وَصْل",
+    "slogan_ar": "وَصْل، يْسَهّلْلَك، يْسَلّكْك",
+    "corridor": "USTO-MB ↔ Bir El Djir Tramway ↔ Belgaid Pole ↔ Es-Sénia / Hassi Ameur ZI",
+    "daily_coin_cap": 60,
+    "weekly_coin_cap": 250,
+    "same_pair_weekly_limit": 2,
+    "coin_expiry_days": 90
+  },
+  "personas": [
+    {
+      "id": "amira",
+      "name": "Amira Benali",
+      "roleLabel": "USTO-MB · L3 informatique",
+      "gender": "F",
+      "verifiedId": true,
+      "hasMobilityVouch": false,
+      "safetyStrikes": 0,
+      "xp": 135,
+      "coins": 240,
+      "dailyCoinsEarned": 22,
+      "weeklyCoinsEarned": 112,
+      "distinctPeers": 5,
+      "showUpRate": 100,
+      "bourseSavedDa": 3850,
+      "vtcSpendMonthDa": 2400,
+      "snacksSpendMonthDa": 1200,
+      "grocerySpendMonthDa": 1800,
+      "daysSinceBourse": 19,
+      "isAdmin": false,
+      "xpLedger": [
+        {
+          "id": "xp-1",
+          "action": "profile_bio",
+          "label": "Profil étudiant complété",
+          "xpDelta": 10,
+          "coinsDelta": 0,
+          "peerId": "system",
+          "timestamp": "2026-12-01T09:10:00Z"
+        },
+        {
+          "id": "xp-2",
+          "action": "verify_id",
+          "label": "Carte étudiante vérifiée",
+          "xpDelta": 30,
+          "coinsDelta": 0,
+          "peerId": "system",
+          "timestamp": "2026-12-01T09:15:00Z"
+        },
+        {
+          "id": "xp-3",
+          "action": "safepod_ride",
+          "label": "Trajet USTO → Belgaïd entre filles",
+          "xpDelta": 15,
+          "coinsDelta": 25,
+          "peerId": "sara_04",
+          "timestamp": "2026-12-06T16:05:00Z"
+        },
+        {
+          "id": "xp-4",
+          "action": "lacite_verified",
+          "label": "Panne de chauffage confirmée",
+          "xpDelta": 10,
+          "coinsDelta": 10,
+          "peerId": "khadija_09",
+          "timestamp": "2026-12-10T18:20:00Z"
+        },
+        {
+          "id": "xp-5",
+          "action": "host_stay_4plus",
+          "label": "Séjour chez une ancienne (4,9 ★)",
+          "xpDelta": 70,
+          "coinsDelta": 80,
+          "peerId": "nesrine_12",
+          "timestamp": "2026-12-13T11:00:00Z"
+        }
+      ],
+      "plus": {
+        "since": "2026-11-02",
+        "passCode": "WPLUS-AMIRA-7F3K"
+      }
+    },
+    {
+      "id": "yacine",
+      "name": "Yacine Khelifi",
+      "roleLabel": "USTO-MB · L1 maths-info",
+      "gender": "M",
+      "verifiedId": true,
+      "hasMobilityVouch": false,
+      "safetyStrikes": 0,
+      "xp": 45,
+      "coins": 85,
+      "dailyCoinsEarned": 10,
+      "weeklyCoinsEarned": 45,
+      "distinctPeers": 1,
+      "showUpRate": 100,
+      "bourseSavedDa": 950,
+      "vtcSpendMonthDa": 3200,
+      "snacksSpendMonthDa": 1650,
+      "grocerySpendMonthDa": 1400,
+      "daysSinceBourse": 21,
+      "isAdmin": false,
+      "xpLedger": [
+        {
+          "id": "xp-y1",
+          "action": "profile_bio",
+          "label": "Profil étudiant complété",
+          "xpDelta": 10,
+          "coinsDelta": 0,
+          "peerId": "system",
+          "timestamp": "2026-12-12T10:00:00Z"
+        },
+        {
+          "id": "xp-y2",
+          "action": "verify_id",
+          "label": "Carte étudiante vérifiée",
+          "xpDelta": 30,
+          "coinsDelta": 0,
+          "peerId": "system",
+          "timestamp": "2026-12-12T10:05:00Z"
+        },
+        {
+          "id": "xp-y3",
+          "action": "waslbox_claim",
+          "label": "Panier récupéré chez El Yasmine",
+          "xpDelta": 5,
+          "coinsDelta": 12,
+          "peerId": "bakery_yasmine",
+          "timestamp": "2026-12-14T19:45:00Z"
+        }
+      ],
+      "plus": null
+    },
+    {
+      "id": "admin",
+      "name": "Direction de la résidence",
+      "roleLabel": "Vue administration",
+      "gender": "M",
+      "verifiedId": true,
+      "hasMobilityVouch": true,
+      "safetyStrikes": 0,
+      "xp": 200,
+      "coins": 0,
+      "dailyCoinsEarned": 0,
+      "weeklyCoinsEarned": 0,
+      "distinctPeers": 10,
+      "showUpRate": 100,
+      "bourseSavedDa": 0,
+      "vtcSpendMonthDa": 0,
+      "snacksSpendMonthDa": 0,
+      "grocerySpendMonthDa": 0,
+      "daysSinceBourse": 19,
+      "isAdmin": true,
+      "xpLedger": [],
+      "plus": null
+    }
+  ],
+  "corridorStops": [
+    {
+      "id": "usto_gate_1",
+      "name": "USTO-MB, porte 1",
+      "zone": "USTO",
+      "lat": 35.7058,
+      "lng": -0.5798,
+      "capacityThreshold": 5,
+      "initialPings": 2,
+      "saturation": 0.4,
+      "status": "green",
+      "redirectTo": "tram_usto"
+    },
+    {
+      "id": "tram_usto",
+      "name": "Tram USTO",
+      "zone": "Bir El Djir",
+      "lat": 35.7091,
+      "lng": -0.5832,
+      "capacityThreshold": 6,
+      "initialPings": 1,
+      "saturation": 0.18,
+      "status": "green",
+      "redirectTo": "bir_el_djir"
+    },
+    {
+      "id": "belgaid_pole",
+      "name": "Pôle Belgaïd",
+      "zone": "Belgaid",
+      "lat": 35.7365,
+      "lng": -0.531,
+      "capacityThreshold": 5,
+      "initialPings": 3,
+      "saturation": 0.62,
+      "status": "amber",
+      "redirectTo": "tram_usto"
+    },
+    {
+      "id": "bir_el_djir",
+      "name": "Bir El Djir",
+      "zone": "Bir El Djir",
+      "lat": 35.7204,
+      "lng": -0.548,
+      "capacityThreshold": 5,
+      "initialPings": 1,
+      "saturation": 0.22,
+      "status": "green",
+      "redirectTo": "tram_usto"
+    },
+    {
+      "id": "es_senia_zi",
+      "name": "Zone industrielle Es-Sénia",
+      "zone": "Es-Sénia ZI",
+      "lat": 35.631,
+      "lng": -0.618,
+      "capacityThreshold": 5,
+      "initialPings": 2,
+      "saturation": 0.36,
+      "status": "green",
+      "redirectTo": "tram_usto"
+    },
+    {
+      "id": "hassi_ameur_zi",
+      "name": "Zone industrielle Hassi Ameur",
+      "zone": "Hassi Ameur",
+      "lat": 35.698,
+      "lng": -0.451,
+      "capacityThreshold": 5,
+      "initialPings": 1,
+      "saturation": 0.24,
+      "status": "green",
+      "redirectTo": "belgaid_pole"
+    }
+  ],
+  "safePods": [
+    {
+      "id": "pod-101",
+      "title": "USTO-MB -> Belgaïd",
+      "mode": "carpool",
+      "driverId": "sara_04",
+      "driverName": "Sara M.",
+      "driverGender": "F",
+      "driverTrustXp": 185,
+      "bnatSafe": true,
+      "departureTime": "16:10",
+      "originId": "usto_gate_1",
+      "destinationZone": "Belgaid",
+      "faculty": "Informatique",
+      "distanceKm": 9.5,
+      "fuelCostPerKm": 42,
+      "occupants": 4,
+      "seatsTotal": 4,
+      "seatsFilled": 2,
+      "vtcBaselineDa": 600,
+      "cappedShareDa": 84,
+      "lat": 35.7068,
+      "lng": -0.5775
+    },
+    {
+      "id": "pod-102",
+      "title": "Tram USTO -> Es-Sénia",
+      "mode": "taxi_split",
+      "driverId": "licensed_taxi_31",
+      "driverName": "Meriem B.",
+      "driverGender": "F",
+      "driverTrustXp": 140,
+      "bnatSafe": true,
+      "departureTime": "08:05",
+      "originId": "tram_usto",
+      "destinationZone": "Es-Sénia ZI",
+      "faculty": "Génie industriel",
+      "distanceKm": 14.0,
+      "fuelCostPerKm": 42,
+      "occupants": 4,
+      "seatsTotal": 4,
+      "seatsFilled": 3,
+      "vtcBaselineDa": 1100,
+      "cappedShareDa": 150,
+      "lat": 35.695,
+      "lng": -0.592
+    },
+    {
+      "id": "pod-103",
+      "title": "USTO-MB -> Belgaïd",
+      "mode": "taxi_split",
+      "driverId": "karim_22",
+      "driverName": "Karim Z.",
+      "driverGender": "M",
+      "driverTrustXp": 115,
+      "bnatSafe": false,
+      "departureTime": "16:15",
+      "originId": "usto_gate_1",
+      "destinationZone": "Belgaid",
+      "faculty": "Architecture",
+      "distanceKm": 9.5,
+      "fuelCostPerKm": 42,
+      "occupants": 4,
+      "seatsTotal": 4,
+      "seatsFilled": 2,
+      "vtcBaselineDa": 600,
+      "cappedShareDa": 150,
+      "lat": 35.714,
+      "lng": -0.562
+    },
+    {
+      "id": "pod-104",
+      "title": "Belgaïd -> Hassi Ameur",
+      "mode": "minibus",
+      "driverId": "sonatrach_shuttle",
+      "driverName": "Navette stage n°4",
+      "driverGender": "M",
+      "driverTrustXp": 200,
+      "bnatSafe": false,
+      "departureTime": "07:45",
+      "originId": "belgaid_pole",
+      "destinationZone": "Hassi Ameur",
+      "faculty": "Génie des procédés",
+      "distanceKm": 16.5,
+      "fuelCostPerKm": 42,
+      "occupants": 14,
+      "seatsTotal": 15,
+      "seatsFilled": 11,
+      "vtcBaselineDa": 1400,
+      "cappedShareDa": 0,
+      "lat": 35.722,
+      "lng": -0.495
+    }
+  ],
+  "waslBoxes": [
+    {
+      "id": "box-201",
+      "vendorName": "Boulangerie El Yasmine",
+      "type": "bakery",
+      "itemSummary": "Viennoiseries et sandwichs du jour",
+      "retailDa": 400,
+      "ecoPriceDa": 150,
+      "csrPriceDa": 0,
+      "boxesLeft": 9,
+      "pickupWindow": "19:30 – 21:30",
+      "lat": 35.7042,
+      "lng": -0.5815
+    },
+    {
+      "id": "box-202",
+      "vendorName": "Resto U USTO",
+      "type": "resto_u",
+      "itemSummary": "Plats chauds non servis du dîner",
+      "retailDa": 380,
+      "ecoPriceDa": 50,
+      "csrPriceDa": 0,
+      "boxesLeft": 42,
+      "pickupWindow": "20:00 – 21:00",
+      "lat": 35.7072,
+      "lng": -0.5784
+    },
+    {
+      "id": "box-203",
+      "vendorName": "Café-boulangerie Belgaïd",
+      "type": "bakery",
+      "itemSummary": "Baguette et tarte salée",
+      "retailDa": 450,
+      "ecoPriceDa": 150,
+      "csrPriceDa": 0,
+      "boxesLeft": 6,
+      "pickupWindow": "19:00 – 21:15",
+      "lat": 35.734,
+      "lng": -0.5335
+    },
+    {
+      "id": "box-204",
+      "vendorName": "Pâtisserie El Badr",
+      "type": "bakery",
+      "itemSummary": "Gâteaux et jus pour réviser",
+      "retailDa": 350,
+      "ecoPriceDa": 120,
+      "csrPriceDa": 0,
+      "boxesLeft": 11,
+      "pickupWindow": "19:15 – 21:30",
+      "lat": 35.7185,
+      "lng": -0.5512
+    }
+  ],
+  "waslStays": [
+    {
+      "id": "stay-301",
+      "title": "Chambre chez une famille",
+      "hostName": "Khadija",
+      "legalCategory": "Chez l'habitant, déclaré",
+      "pricePerNightDa": 0,
+      "hotelBaselineDa": 6500,
+      "bnatSafeVerified": true,
+      "walkMinutesToTram": 4,
+      "purposeTags": [
+        "Examens",
+        "Soutenance"
+      ],
+      "hostRating": 4.9,
+      "hostReviews": 14,
+      "safetyChecklist": [
+        "Pièce d’identité et titre de propriété vérifiés",
+        "Verrou de chambre et grilles aux fenêtres",
+        "Chemin éclairé jusqu’au tram",
+        "Contrat de séjour numérique, déclaration fiscale prête"
+      ],
+      "lat": 35.7102,
+      "lng": -0.5844,
+      "features": [
+        "bnat",
+        "verified",
+        "family",
+        "private",
+        "transport",
+        "toprated",
+        "wifi"
+      ],
+      "description": "Une chambre lumineuse chez une famille, à deux pas des transports.",
+      "rooms": "1 lit · salle de bain partagée",
+      "art": [
+        [
+          "bed",
+          "green"
+        ],
+        [
+          "sofa",
+          "peach"
+        ],
+        [
+          "building",
+          "blue"
+        ]
+      ]
+    },
+    {
+      "id": "stay-302",
+      "title": "Chambre solidaire d’ancienne",
+      "hostName": "Dr Salima H.",
+      "legalCategory": "Ancienne de l’USTO, gratuit",
+      "pricePerNightDa": 0,
+      "hotelBaselineDa": 6500,
+      "bnatSafeVerified": true,
+      "walkMinutesToTram": 7,
+      "purposeTags": [
+        "Examens",
+        "Urgence"
+      ],
+      "hostRating": 5.0,
+      "hostReviews": 9,
+      "safetyChecklist": [
+        "Identité de l’hôtesse vérifiée, ancienne de l’USTO",
+        "Chambre réservée aux filles",
+        "Rue éclairée, tram à 7 min",
+        "Charte de séjour solidaire signée"
+      ],
+      "lat": 35.7172,
+      "lng": -0.556,
+      "features": [
+        "bnat",
+        "verified",
+        "quiet",
+        "family",
+        "toprated"
+      ],
+      "description": "Une ancienne étudiante accueille gratuitement pendant les examens.",
+      "rooms": "1 lit · bureau · salle de bain partagée",
+      "art": [
+        [
+          "building",
+          "blue"
+        ],
+        [
+          "desk",
+          "yellow"
+        ],
+        [
+          "bed",
+          "mint"
+        ]
+      ]
+    },
+    {
+      "id": "stay-303",
+      "title": "Studio indépendant",
+      "hostName": "Brahim K.",
+      "legalCategory": "Micro-résidence agréée",
+      "pricePerNightDa": 0,
+      "hotelBaselineDa": 5800,
+      "bnatSafeVerified": false,
+      "walkMinutesToTram": 6,
+      "purposeTags": [
+        "Stage",
+        "Examens"
+      ],
+      "hostRating": 4.7,
+      "hostReviews": 21,
+      "safetyChecklist": [
+        "Résidence agréée, gardien 24 h/24",
+        "Wi-Fi rapide et bureau",
+        "Trajet partagé au pied de l’immeuble",
+        "Contrat de séjour numérique"
+      ],
+      "lat": 35.6455,
+      "lng": -0.614,
+      "features": [
+        "verified",
+        "private",
+        "kitchen",
+        "wifi"
+      ],
+      "description": "Entrée séparée et coin cuisine, idéal pour un stage.",
+      "rooms": "1 lit · salle de bain privée",
+      "art": [
+        [
+          "desk",
+          "lavender"
+        ],
+        [
+          "sofa",
+          "yellow"
+        ],
+        [
+          "bed",
+          "blue"
+        ]
+      ]
+    },
+    {
+      "id": "stay-304",
+      "title": "Chambre calme pour réviser",
+      "hostName": "Nadia B.",
+      "legalCategory": "Chez l'habitant, déclaré",
+      "pricePerNightDa": 0,
+      "hotelBaselineDa": 7200,
+      "bnatSafeVerified": true,
+      "walkMinutesToTram": 9,
+      "purposeTags": [
+        "Examens",
+        "Stage"
+      ],
+      "hostRating": 4.8,
+      "hostReviews": 11,
+      "safetyChecklist": [
+        "Pièce d’identité et accord du propriétaire vérifiés",
+        "Serrure privée et détecteur de fumée",
+        "Pôle Belgaïd à 5 min à pied",
+        "Contrat de séjour numérique"
+      ],
+      "lat": 35.7351,
+      "lng": -0.5345,
+      "features": [
+        "verified",
+        "quiet",
+        "private",
+        "transport",
+        "wifi"
+      ],
+      "description": "Bureau, bonne lumière et silence après 22 h.",
+      "rooms": "1 lit · bureau",
+      "art": [
+        [
+          "sofa",
+          "peach"
+        ],
+        [
+          "books",
+          "mint"
+        ],
+        [
+          "bed",
+          "green"
+        ]
+      ]
+    }
+  ],
+  "laCiteAlerts": [
+    {
+      "id": "alert-401",
+      "category": "Eau chaude",
+      "location": "Résidence Belgaïd, bloc B",
+      "description": "Pas d’eau chaude ni de chauffage aux étages 2 à 4 depuis 7 h.",
+      "confirmations": 5,
+      "requiredQuorum": 3,
+      "status": "VERIFIED",
+      "minutesAgo": 18,
+      "lat": 35.7372,
+      "lng": -0.5295
+    },
+    {
+      "id": "alert-402",
+      "category": "Bus bondé",
+      "location": "USTO-MB, porte 1",
+      "description": "Plus de 65 étudiants attendent le bus pour Belgaïd.",
+      "confirmations": 4,
+      "requiredQuorum": 3,
+      "status": "VERIFIED",
+      "minutesAgo": 9,
+      "lat": 35.7036,
+      "lng": -0.5768
+    },
+    {
+      "id": "alert-403",
+      "category": "Éclairage en panne",
+      "location": "Chemin du tram, côté nord",
+      "description": "Trois lampadaires éteints près du passage piéton après 18 h 30.",
+      "confirmations": 1,
+      "requiredQuorum": 3,
+      "status": "PENDING",
+      "minutesAgo": 6,
+      "lat": 35.7086,
+      "lng": -0.5818
+    },
+    {
+      "id": "alert-404",
+      "category": "Attente au Resto U",
+      "location": "Resto U USTO",
+      "description": "Le lecteur de tickets n°2 est en panne, 20 minutes d’attente.",
+      "confirmations": 2,
+      "requiredQuorum": 3,
+      "status": "PENDING",
+      "minutesAgo": 4,
+      "lat": 35.7095,
+      "lng": -0.5752
+    }
+  ],
+  "challenges": [
+    {
+      "id": "ch-zero-gaspi",
+      "track": "Cette semaine",
+      "title": "Semaine zéro gaspi",
+      "description": "Récupère 2 paniers et fais 2 trajets partagés",
+      "progress": 1,
+      "target": 2,
+      "rewardCoins": 40,
+      "rewardXp": 10,
+      "badge": "Anti-gaspi",
+      "claimed": false
+    },
+    {
+      "id": "ch-3-rides",
+      "track": "Cette semaine",
+      "title": "Trois trajets partagés",
+      "description": "Fais 3 trajets partagés cette semaine",
+      "progress": 2,
+      "target": 3,
+      "rewardCoins": 35,
+      "rewardXp": 10,
+      "badge": "Navetteur",
+      "claimed": false
+    },
+    {
+      "id": "ch-voice-i9ama",
+      "track": "Cette semaine",
+      "title": "Voix de la résidence",
+      "description": "Signale ou confirme 2 problèmes",
+      "progress": 1,
+      "target": 2,
+      "rewardCoins": 25,
+      "rewardXp": 10,
+      "badge": "Vigilant",
+      "claimed": false
+    },
+    {
+      "id": "ch-road-captain",
+      "track": "Conducteurs",
+      "title": "Capitaine de route",
+      "description": "Conduis 4 trajets pour d’autres étudiants",
+      "progress": 2,
+      "target": 4,
+      "rewardCoins": 60,
+      "rewardXp": 20,
+      "badge": "Capitaine",
+      "claimed": false
+    },
+    {
+      "id": "ch-super-host",
+      "track": "Hôtes · ce mois",
+      "title": "Super hôte",
+      "description": "Accueille 2 étudiants avec une note de 4 ou plus",
+      "progress": 1,
+      "target": 2,
+      "rewardCoins": 120,
+      "rewardXp": 30,
+      "badge": "Super hôte",
+      "claimed": false
+    },
+    {
+      "id": "ch-campus-boss",
+      "track": "Tout le campus",
+      "title": "500 repas sauvés",
+      "description": "Objectif commun : sauver 500 repas cette semaine",
+      "progress": 498,
+      "target": 500,
+      "rewardCoins": 50,
+      "rewardXp": 15,
+      "badge": "Formation -30 %",
+      "claimed": false
+    }
+  ],
+  "marketplace": [
+    {
+      "id": "mkt-1",
+      "tier": 1,
+      "tierLabel": "Petit plaisir",
+      "title": "Café et croissant à -50 %",
+      "sponsor": "Café El Najah · USTO",
+      "coinCost": 80,
+      "stockLeft": 34,
+      "driverHostOnly": false,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-2",
+      "tier": 1,
+      "tierLabel": "Petit plaisir",
+      "title": "30 pages imprimées et reliées",
+      "sponsor": "CopyTech Belgaïd",
+      "coinCost": 120,
+      "stockLeft": 22,
+      "driverHostOnly": false,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-3",
+      "tier": 2,
+      "tierLabel": "Utile",
+      "title": "Un panier repas offert",
+      "sponsor": "Fonds solidaire partenaires",
+      "coinCost": 200,
+      "stockLeft": 18,
+      "driverHostOnly": false,
+      "zeroStigmaQr": true
+    },
+    {
+      "id": "mkt-4",
+      "tier": 2,
+      "tierLabel": "Utile",
+      "title": "-25 % sur une formation",
+      "sponsor": "Oran Digital Academy",
+      "coinCost": 280,
+      "stockLeft": 15,
+      "driverHostOnly": false,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-5",
+      "tier": 2,
+      "tierLabel": "Utile",
+      "title": "-30 % sur l’impression du mémoire",
+      "sponsor": "Imprimerie USTO",
+      "coinCost": 320,
+      "stockLeft": 12,
+      "driverHostOnly": false,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-6",
+      "tier": 3,
+      "tierLabel": "Gros avantage",
+      "title": "Une semaine de coworking",
+      "sponsor": "Oran Hub · Bir El Djir",
+      "coinCost": 520,
+      "stockLeft": 8,
+      "driverHostOnly": false,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-7",
+      "tier": 3,
+      "tierLabel": "Gros avantage",
+      "title": "Une nuit de séjour offerte",
+      "sponsor": "Fonds mobilité partenaires",
+      "coinCost": 650,
+      "stockLeft": 6,
+      "driverHostOnly": true,
+      "zeroStigmaQr": false
+    },
+    {
+      "id": "mkt-8",
+      "tier": 4,
+      "tierLabel": "Carrière",
+      "title": "Entretien de stage prioritaire",
+      "sponsor": "Entreprises d’Es-Sénia",
+      "coinCost": 1100,
+      "stockLeft": 4,
+      "driverHostOnly": true,
+      "zeroStigmaQr": false
+    }
+  ]
+}

@@ -1,0 +1,542 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/*
+ * Fonts (self-hosted from public/fonts):
+ * - Satoshi (Indian Type Foundry, Fontshare, ITF Free Font License, see public/fonts/licenses)
+ *   for all Latin text. Variable font: one file covers weights 300 to 900, plus a real italic.
+ *   The license forbids converting or subsetting the files, so they are used exactly as shipped.
+ * - KO Sans for Arabic only. The unicode-range keeps it off Latin text and means the files are
+ *   downloaded only on pages that actually show Arabic.
+ */
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-Variable.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/Satoshi-VariableItalic.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-Thin.otf") format("opentype");
+  font-weight: 100;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-ExtraLight.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "KO Sans";
+  src: url("/fonts/KOSans-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+@theme {
+  --font-sans: "Satoshi", "KO Sans", system-ui, -apple-system, sans-serif;
+  /* Brand palette from the official Wasl logo: navy #00293B, emerald #10B981, orange #EC9A29. */
+  --color-ink: #00293b;
+  --color-body: #2c4350;
+  /* Navy-grey muted text: 5.0:1 on the sand cards, 5.5:1 on white. */
+  --color-muted: #5b6b73;
+  --color-line: #ebe9e4;
+  --color-paper: #ffffff;
+  --color-sand: #f4f3ef;
+  --color-sand-deep: #ebe9e3;
+  --color-brand: #10b981;
+  --color-leaf: #059669;
+  --color-leaf-deep: #047857;
+  --color-leaf-soft: #e7f8f1;
+  --color-sun: #ec9a29;
+  --color-sun-soft: #fdf1df;
+  --color-navy-soft: #e6edf1;
+  /* Wasl Plus gold: plus-deep is text-safe (5.4:1 on white). */
+  --color-plus: #e9b949;
+  --color-plus-deep: #8a6410;
+  --color-plus-soft: #fbf3dc;
+  /* brand (#10b981, the exact logo emerald) is for fills, bars and pins only: 2.5:1 on white.
+     leaf (#059669, 3.8:1) is for icons and large text. Buttons and small text use leaf-deep (5.5:1). */
+  /* Every service now uses the logo palette: emerald for actions, orange (gold = darkened
+     orange #ec9a29 for readable text) for rewards, navy for text and dark cards. */
+  --color-go: #059669;
+  --color-go-deep: #047857;
+  --color-go-soft: #e7f8f1;
+  --color-stay: #059669;
+  --color-stay-deep: #047857;
+  --color-stay-soft: #e7f8f1;
+  --color-gold: #b45309;
+  --color-gold-deep: #92400e;
+  --color-gold-soft: #fdf1df;
+  --color-bronze: #9a4b22;
+  --color-bronze-soft: #f8e9df;
+  --color-silver: #4b5563;
+  --color-silver-soft: #eceff3;
+  --color-night: #00293b;
+  --color-alert: #c2410c;
+  --color-alert-soft: #fff1e8;
+  --color-cite: #dc2626;
+  --color-cite-deep: #b91c1c;
+  --color-cite-soft: #fef2f2;
+  --color-bnat: #6d4bd1;
+  --color-bnat-soft: #efebfb;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-arabic,
+:lang(ar),
+[dir="rtl"] {
+  font-family: "KO Sans", "Satoshi", system-ui, sans-serif;
+  /* Arabic letters need more line height than Latin to keep dots and marks clear. */
+  line-height: 1.7;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cards */
+:root {
+  --shadow-card: 0 1px 2px rgba(0, 41, 59, 0.06), 0 8px 24px rgba(0, 41, 59, 0.08);
+}
+
+/* Elevation rule: large and medium cards float (w-card, w-raise); small tiles and chips stay flat. */
+.w-card {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  box-shadow: var(--shadow-card);
+}
+.w-raise {
+  box-shadow: var(--shadow-card);
+}
+.w-tile {
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+}
+/* Wasl Plus premium gold. */
+.w-plus-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-ink);
+  background: linear-gradient(135deg, #f7dc8a 0%, #e9b949 55%, #d4a017 100%);
+  box-shadow: inset 0 0 0 1px rgba(138, 100, 16, 0.25);
+}
+.w-plus-card {
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(233, 185, 73, 0.35) 0%, rgba(233, 185, 73, 0) 55%),
+    linear-gradient(160deg, #0b3a50 0%, #00293b 70%);
+}
+/* Horizontal tag row: tags keep one line and scroll sideways instead of wrapping. */
+.w-tag-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.w-tag-row::-webkit-scrollbar {
+  display: none;
+}
+.w-tag-row > * {
+  flex: 0 0 auto;
+  max-width: 12rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.w-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.94);
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.w-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9999px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.w-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.w-btn-primary {
+  background: var(--color-leaf-deep);
+  color: #fff;
+}
+.w-btn-primary:hover:not(:disabled) {
+  background: #065f46;
+}
+.w-btn-go {
+  background: var(--color-go-deep);
+  color: #fff;
+}
+.w-btn-go:hover:not(:disabled) {
+  background: #065f46;
+}
+.w-btn-stay {
+  background: var(--color-stay-deep);
+  color: #fff;
+}
+.w-btn-stay:hover:not(:disabled) {
+  background: #065f46;
+}
+.w-btn-gold {
+  background: var(--color-gold-deep);
+  color: #fff;
+}
+.w-btn-gold:hover:not(:disabled) {
+  background: #78350f;
+}
+.w-btn-dark {
+  background: var(--color-night);
+  color: #fff;
+}
+.w-btn-dark:hover:not(:disabled) {
+  background: #0b3a50;
+}
+.w-btn-ghost {
+  background: #fff;
+  color: var(--color-ink);
+  border: 1px solid var(--color-line);
+}
+.w-btn-ghost:hover:not(:disabled) {
+  border-color: #cfccc4;
+}
+.w-btn:disabled {
+  cursor: not-allowed;
+  background: var(--color-sand);
+  color: var(--color-muted);
+  border-color: transparent;
+}
+
+.w-chip {
+  border-radius: 9999px;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-body);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.w-chip:hover {
+  border-color: #cfccc4;
+  color: var(--color-ink);
+}
+.w-chip[aria-pressed="true"] {
+  background: var(--color-night);
+  border-color: var(--color-night);
+  color: #fff;
+}
+
+.w-input {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: #fff;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--color-ink);
+}
+.w-input:focus {
+  outline: none;
+  border-color: var(--color-ink);
+}
+
+.w-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: var(--color-sand-deep);
+}
+.w-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--color-leaf);
+}
+
+/* Horizontal carousels */
+.w-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(220px, 1fr);
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  /* Room for the card shadows, which overflow would otherwise clip. */
+  padding: 4px 4px 18px;
+  margin: -4px -4px -14px;
+}
+.w-rail::-webkit-scrollbar {
+  display: none;
+}
+.w-rail > * {
+  scroll-snap-align: start;
+}
+@media (min-width: 1024px) {
+  .w-rail {
+    grid-auto-columns: calc((100% - 64px) / 4.4);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-leaf);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Map */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-sand);
+}
+
+.wasl-map-tiles {
+  filter: grayscale(0.9) contrast(0.95) brightness(1.05);
+}
+
+.wasl-pin-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.wasl-pin-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid var(--color-line);
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--color-ink);
+  box-shadow: 0 4px 12px rgba(20, 20, 20, 0.12);
+}
+
+.wasl-pin-pill.is-selected {
+  background: var(--color-night);
+  color: #ffffff;
+  border-color: var(--color-night);
+}
+
+.wasl-pin-pill.is-red {
+  border-color: var(--color-alert);
+  background: var(--color-alert-soft);
+  color: var(--color-alert);
+}
+
+/* ---------- Motion ---------- */
+/* Page change: the new page slides in from the side of the tab you moved towards,
+   then its sections rise in one after the other. */
+@keyframes w-page-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--w-dir, 1) * 32px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes w-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.w-page {
+  animation: w-page-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.w-page > * > * {
+  animation: w-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.w-page > * > *:nth-child(2) { animation-delay: 50ms; }
+.w-page > * > *:nth-child(3) { animation-delay: 100ms; }
+.w-page > * > *:nth-child(4) { animation-delay: 150ms; }
+.w-page > * > *:nth-child(5) { animation-delay: 200ms; }
+.w-page > * > *:nth-child(n + 6) { animation-delay: 240ms; }
+
+/* The orange dot of the logo hops each time you change page. */
+@keyframes w-dot-hop {
+  0% { transform: translate(0, 0) scale(1); }
+  30% { transform: translate(-18px, -70px) scale(0.85); }
+  55% { transform: translate(-6px, 6px) scale(1.12, 0.88); }
+  75% { transform: translate(0, -14px) scale(0.98); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+.w-mark-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: w-dot-hop 700ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+.w-mark:hover .w-mark-dot {
+  animation: w-dot-hop 700ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Bottom menu: a coloured pill slides under the active tab; its icon pops. */
+.w-dock-indicator {
+  transition:
+    transform 450ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    width 450ms cubic-bezier(0.34, 1.3, 0.64, 1),
+    background-color 300ms ease;
+}
+@keyframes w-pop {
+  0% { transform: scale(0.6) rotate(-12deg); }
+  60% { transform: scale(1.18) rotate(4deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+.w-pop {
+  animation: w-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes w-label-in {
+  from { opacity: 0; transform: translateX(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.w-label-in {
+  animation: w-label-in 300ms 120ms ease-out both;
+}
+
+/* Mode switch (Guest/Host, Buyer/Seller): the thumb slides, the panel flips around its vertical axis. */
+.w-switch-thumb {
+  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes w-flip-out {
+  to { transform: perspective(1000px) rotateY(90deg); opacity: 0; }
+}
+@keyframes w-flip-in {
+  from { transform: perspective(1000px) rotateY(-90deg); opacity: 0; }
+  to { transform: perspective(1000px) rotateY(0); opacity: 1; }
+}
+.w-flip-out {
+  transform-origin: 50% 0;
+  animation: w-flip-out 200ms ease-in forwards;
+}
+.w-flip-in {
+  transform-origin: 50% 0;
+  animation: w-flip-in 300ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w-switch-thumb {
+    transition: none;
+  }
+  .w-flip-out,
+  .w-flip-in {
+    animation: none !important;
+  }
+  .w-page,
+  .w-page > * > *,
+  .w-mark-dot,
+  .w-pop,
+  .w-label-in {
+    animation: none !important;
+  }
+  .w-dock-indicator {
+    transition: none;
+  }
+}
+
+/* Accessibility settings (Profil → Accessibilité), applied as classes on <html>. */
+html.w-large-text {
+  font-size: 112.5%;
+}
+html.w-contrast {
+  --color-muted: #2c4350;
+  --color-body: #00293b;
+  --color-line: #b8c6ce;
+}
+html.w-reduce-motion *,
+html.w-reduce-motion *::before,
+html.w-reduce-motion *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

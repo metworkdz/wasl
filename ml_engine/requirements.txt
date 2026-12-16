@@ -1,0 +1,9 @@
+# Optional backend for Wasl (the web app works offline without it).
+# Versions are the ones it was last run with (Python 3.12).
+fastapi==0.165.0
+uvicorn==0.32.1
+pydantic==2.10.3
+pandas==2.2.2
+numpy==2.0.1
+scikit-learn==1.7.2
+joblib==1.5.2
