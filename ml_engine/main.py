@@ -13,9 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Literal
 
-import joblib
-import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -40,13 +38,39 @@ def _load_local_env() -> None:
 _load_local_env()
 CHAT_RESPONSE_CACHE: dict[str, dict[str, Any]] = {}
 
+# Best-effort abuse guard for the paid LLM route (per server instance, in memory): 12 live questions per IP per 10 minutes.
+_CHAT_HITS: dict[str, list[float]] = {}
+_CHAT_LIMIT, _CHAT_WINDOW_S = 12, 600.0
+
+
+def _chat_rate_limited(request: Request) -> bool:
+    fwd = request.headers.get("x-forwarded-for", "")
+    ip = (fwd.split(",")[0].strip() or (request.client.host if request.client else "?"))
+    now = time.time()
+    hits = [h for h in _CHAT_HITS.get(ip, []) if now - h < _CHAT_WINDOW_S]
+    if len(hits) >= _CHAT_LIMIT:
+        _CHAT_HITS[ip] = hits
+        return True
+    hits.append(now)
+    _CHAT_HITS[ip] = hits
+    if len(_CHAT_HITS) > 5000:
+        _CHAT_HITS.clear()
+    return False
+
 app = FastAPI(title="WASL (وصل) Sovereign AI Engine", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    # Production site + local dev only. The deployed site calls this API through its own domain (same origin).
+    allow_origins=[
+        "https://wasl.metwork.dz",
+        "https://wasl-virid.vercel.app",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_origin_regex=r"https://wasl[a-z0-9-]*-metworkdzs-projects\.vercel\.app",
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Content-Type"],
 )
 
 MODEL_BUNDLE: dict[str, Any] | None = None
@@ -54,15 +78,27 @@ LLM_CACHE: dict[str, Any] = {}
 SEED_DATA: dict[str, Any] = {}
 
 
-@app.on_event("startup")
 def load_assets() -> None:
+    """Load the model, the coach cache and the seed. Called at import so it also works on serverless hosts
+    (Vercel does not run FastAPI startup events); calling it again is harmless."""
     global MODEL_BUNDLE, LLM_CACHE, SEED_DATA
-    if MODEL_PATH.exists():
-        MODEL_BUNDLE = joblib.load(MODEL_PATH)
+    # The LightGBM surplus model needs the OpenMP runtime (libgomp), which the Vercel Python runtime does not ship.
+    # There the forecast uses its built-in deterministic rule instead (same JSON shape, labelled honestly below).
+    if MODEL_PATH.exists() and not os.getenv("VERCEL"):
+        try:
+            import joblib  # lazy: keeps cold starts short when the model is not used
+
+            MODEL_BUNDLE = joblib.load(MODEL_PATH)
+        except Exception as exc:  # the API must still answer (offline mirrors) if the model cannot load
+            print(f"[wasl] surplus model not loaded: {exc!r}")
+            MODEL_BUNDLE = None
     if CACHE_PATH.exists():
         LLM_CACHE = json.loads(CACHE_PATH.read_text(encoding="utf-8"))
     if SEED_PATH.exists():
         SEED_DATA = json.loads(SEED_PATH.read_text(encoding="utf-8"))
+
+
+load_assets()
 
 
 class ForecastRequest(BaseModel):
@@ -178,6 +214,8 @@ def forecast_surplus(req: ForecastRequest) -> dict[str, Any]:
         p50 = max(6, int(round((req.progres_reservations - req.gate_checkins_30m) * 0.42 + req.is_thursday_exodus * 14)))
         p10, p90 = max(3, int(round(p50 * 0.80))), int(round(p50 * 1.22))
     else:
+        import pandas as pd
+
         row = pd.DataFrame(
             [
                 {
@@ -207,7 +245,7 @@ def forecast_surplus(req: ForecastRequest) -> dict[str, Any]:
         "trigger_ecodrop": p50 >= 15,
         "xai_reasons": _extract_xai_reasons(req),
         "latency_ms": latency_ms,
-        "engine": "LightGBM Quantile (System 1 Local)",
+        "engine": "LightGBM Quantile (System 1 Local)" if MODEL_BUNDLE is not None else "Règle déterministe (modèle non chargé)",
     }
 
 
@@ -569,7 +607,7 @@ def _infer_cta(message: str, reply: str) -> tuple[str | None, str | None]:
 
 
 @app.post("/api/chat")
-def ai_budget_chat(req: ChatAdvisorRequest) -> dict[str, Any]:
+def ai_budget_chat(req: ChatAdvisorRequest, request: Request) -> dict[str, Any]:
     t0 = time.perf_counter()
     _load_local_env()
     safe_history = [
@@ -603,7 +641,8 @@ def ai_budget_chat(req: ChatAdvisorRequest) -> dict[str, Any]:
     api_key = os.getenv("OPENDUNES_API_KEY", "").strip()
     model_name = os.getenv("OPENDUNES_MODEL", "google/gemma-4-26b-a4b-it").strip()
 
-    if api_key:
+    # Over the limit: no paid call, the free offline advisor answers instead (still a normal reply, never an error).
+    if api_key and not _chat_rate_limited(request):
         mode_fr = "Cité U" if req.living_mode == "cite_u" else ("Famille" if req.living_mode == "famille" else "Colocation")
         ctx_parts: list[str] = []
         if "days_since_bourse" in safe_ctx:

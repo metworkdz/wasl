@@ -101,6 +101,15 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — AI coach and ML backend hosted online (second Vercel project) and wired to the site
+- **Architecture:** the FastAPI backend (`ml_engine/`) is now its own Vercel project **`wasl-api`** (root = `ml_engine`, Python 3.12, https://wasl-api-nine.vercel.app). The site project `wasl` proxies `/api/*` to it with a rewrite in `web_app/vercel.json`, so the browser only talks to the site's own domain (CSP `connect-src 'self'` unchanged, no CORS needed). `VITE_API_BASE=https://wasl.metwork.dz` is set in the `wasl` project's Production env (local dev keeps `http://127.0.0.1:8000` in `.env.local`).
+- **Secrets:** `OPENDUNES_API_KEY` / `OPENDUNES_MODEL` live only in the `wasl-api` project (Production, secret). Removed from the static `wasl` project where they were useless. Deployment protection is off on `wasl-api` (the API must be public); it is read-only apart from the rate-limited chat.
+- **`ml_engine/main.py`:** assets load at import (Vercel does not run FastAPI startup events); CORS limited to the site, `*.vercel.app` previews of this team and localhost; in-memory limit of 12 live LLM questions per IP per 10 min (beyond that the free offline advisor answers, never an error); heavy libs (`joblib`, `pandas`) imported lazily; model load failure no longer crashes the API.
+- **LightGBM surplus model is NOT loaded on Vercel** (it needs `libgomp`, which the runtime lacks). `/api/forecast` there uses its built-in deterministic rule and says so in `engine`. Everything else (`/api/chat` live Gemma via OpenDunes, `/api/coach`, `/api/score`, `/health`) works online. `requirements.txt` was missing `lightgbm` (added, 4.6.0; only matters for local runs).
+- New files: `ml_engine/vercel.json` (maxDuration 40 s), `.python-version`, `.vercelignore`, `.gitignore`. `web_app/src/lib/api.ts`: default request timeout 1.2 s → 5 s (cold starts); chat stays 28 s.
+- Backend deploys are separate: after changing `ml_engine/`, run `npx vercel deploy --prod` inside `ml_engine/` (the `wasl-api` project is not connected to GitHub).
+- Tested on the deployed API: `/health`, `/api/forecast`, `/api/coach`, `/api/score`, and `/api/chat` with a live LLM answer (about 4 s).
+
 ### 2026-12-16 — Pushed the merge to main, env vars set in Vercel, env.local.txt git-ignored
 - On the user's explicit go: pushed local `main` (merge of the other device's work + pitch logs) to `origin/main`; Vercel auto-deploys production from it.
 - `.gitignore` now also ignores `env.local*` (the user's file `web_app/env.local.txt`, which has `OPENDUNES_API_KEY` and `OPENDUNES_MODEL`). All env files (`.env`, `.env.local`, `env.local.txt`) are ignored; only `.env.example` is tracked.

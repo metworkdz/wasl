@@ -27,7 +27,7 @@ export interface ForecastInput {
   unit_cost_da: number;
 }
 
-async function postWithTimeout<T>(path: string, body: unknown, timeoutMs = 1200): Promise<T> {
+async function postWithTimeout<T>(path: string, body: unknown, timeoutMs = 5000): Promise<T> {
   // No backend configured (the Vercel build): skip the network and let the caller use its offline mirror.
   if (!BACKEND_ENABLED) throw new Error("backend disabled");
   const controller = new AbortController();

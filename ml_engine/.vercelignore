@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+*.csv
+generate_oran_data.py
+train_surplus_model.py
