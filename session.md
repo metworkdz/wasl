@@ -101,6 +101,11 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Pushed the merge to main, env vars set in Vercel, env.local.txt git-ignored
+- On the user's explicit go: pushed local `main` (merge of the other device's work + pitch logs) to `origin/main`; Vercel auto-deploys production from it.
+- `.gitignore` now also ignores `env.local*` (the user's file `web_app/env.local.txt`, which has `OPENDUNES_API_KEY` and `OPENDUNES_MODEL`). All env files (`.env`, `.env.local`, `env.local.txt`) are ignored; only `.env.example` is tracked.
+- From that file, `vercel env add` (values via stdin, never printed) created `OPENDUNES_API_KEY` and `OPENDUNES_MODEL` in the Vercel **Production** environment (type Secret). The deployed site is a static Vite app with no server, so it does not read them; the AI coach runs in `ml_engine` (not on Vercel). `VITE_API_BASE` is deliberately NOT set in Vercel (its local value points at 127.0.0.1), so the deployed app stays in offline mode.
+
 ### 2026-12-16 — Pulled the other device's work (merge of origin/main) and untracked the env files
 - Fetched GitHub: `origin/main` had moved (PR #1 `trajets-bus-live`: En gros pools, Budget & Prix IA, Réservili ETU bus booking, sponsors, new brand files, `ml_engine/main.py`). Local `main` had 3 unpushed commits (design-system titles, pitch deck logs). Merged `origin/main` into local `main` (no rebase); only conflict was `session.md`, resolved by keeping both sides' log entries.
 - `ml_engine/.env` and `web_app/.env.local` had been **committed** on the other device despite `.gitignore`. Ran `git rm --cached` on both: files stay on disk, are ignored, and are no longer tracked. They remain in GitHub history (commit `08795e2`), so those keys should be treated as exposed and rotated. My old local `web_app/.env.local` (short-lived Vercel OIDC token) was set aside out of the repo before the merge.

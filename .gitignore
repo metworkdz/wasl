@@ -29,3 +29,7 @@ venv/
 # Local tooling and heavy design exports
 .claude/settings.local.json
 *.zip
+
+# Env files saved without the leading dot (e.g. env.local.txt)
+env.local*
+**/env.local*
