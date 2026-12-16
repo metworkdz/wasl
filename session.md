@@ -16,7 +16,7 @@ Running log of every change Claude Code makes to this project. **Read this first
 
 ### Where we stopped (2026-12-16)
 - Last finished work: the "UI/UX Improvements" spec (see the top log entry). Everything passes `tsc` and `build` and was checked in the browser on desktop and mobile.
-- **Waiting on the user:** integration plan approved on 2026-12-16 (artifact https://claude.ai/artifact/X4Sjb1Cvy4zcxmLF8SyNoy, all recommendations A to F); all 6 phases done. Next step is the user's: follow `DEPLOY_GUIDE.md` (GitHub + Vercel). Claude must not `git push` / `vercel deploy` without the user's explicit go. Also: should food baskets become free too? The spec says rides are the only paid service; baskets still show the bakery's reduced price. Not changed until the user answers.
+- **Waiting on the user:** integration plan approved on 2026-12-16 (artifact https://claude.ai/artifact/X4Sjb1Cvy4zcxmLF8SyNoy, all recommendations A to F); all 6 phases done. Site is live at https://wasl-virid.vercel.app (CLI deploy); GitHub auto-deploy still needs the Vercel GitHub app access + Root Directory `web_app` (see log). Claude must not `git push` / `vercel deploy` without the user's explicit go. Also: should food baskets become free too? The spec says rides are the only paid service; baskets still show the bakery's reduced price. Not changed until the user answers.
 - Next candidates: the open items below.
 
 ---
@@ -92,6 +92,12 @@ Running log of every change Claude Code makes to this project. **Read this first
 ---
 
 ## Log
+
+### 2026-12-16 — Deployed to Vercel from the CLI (user asked Claude to do it)
+- The user pushed the repo to GitHub (private `wasl`, commit "Wasl: students super app") but Vercel's import list did not show it (the Vercel GitHub app was not granted that repo). Claude used the already logged-in Vercel CLI instead: `vercel link --yes --project wasl` in `web_app/` (created the project `wasl`) and `vercel deploy --prod --yes`.
+- **Live**: https://wasl-virid.vercel.app (status Ready, public, all 6 security headers present). `wasl.vercel.app` belongs to someone else, do not use it.
+- `vercel link` could not connect the GitHub repo (no access for the Vercel GitHub app), so **pushes to GitHub do not deploy yet**. To fix: GitHub -> Settings -> Applications -> Vercel -> Configure -> Repository access: add `wasl`; then Vercel project -> Settings -> Git -> Connect, and set **Root Directory = `web_app`** (the project has none, because the CLI deployed from inside `web_app/`).
+- Side effects: `web_app/.vercel/` (git-ignored) and `web_app/.gitignore` (`.vercel`, `.env*`) were created by the CLI; `web_app/.env.local` got a short-lived `VERCEL_OIDC_TOKEN` from `vercel link` (git-ignored, not read by Claude). Redeploy manually with `cd web_app && vercel deploy --prod`.
 
 ### 2026-12-16 — Phase 6: full test pass and deploy guide
 - **Checks**: tsc and build pass (no warnings). Leftover grep: no `waslwin`, no hard-coded local address, no console.log/TODO, no secret-looking strings in the folder or in `dist/`.
