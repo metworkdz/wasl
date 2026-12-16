@@ -97,6 +97,16 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Pitch deck: super app story, revenue model, business model canvas, QR code
+- Deck artifact only (https://claude.ai/artifact/Nrgbvf4pcPY5yfeNWFzuWC, 9 → 16 slides, French). No app, design-system or repo code touched; nothing pushed.
+- New story: cover "La super app de la vie étudiante"; new slides "Une seule app" (mobile home screenshot, one account, one search bar) and "Ce que Wasl t'apporte" (moins cher, plus simple, plus sûr, récompensé).
+- Wasl Go: new slide for the planned **bus / transport-mode finder tab** (Citymapper style), labelled "En développement", conceptual route schema, not a screenshot (the tab is being built on another device, to be pushed to GitHub later).
+- Revenue model (user's 3 streams): overview slide; **Wasl Plus** slide (1 900 DA / mois, the prototype's `PLUS_PRICE_DA`; perks from `PLUS_BENEFITS` plus unlimited and featured listings and a gold "+" next to the seller's name); **Marketplace fee 100 DA + 5 %** slide with a worked example (4 500 DA → 325 DA) and free vs Plus table (2 listings/month vs unlimited); **sponsored ads** slide (home promo packs, baskets "Payé par un partenaire", partner offers).
+- **Business model canvas** slide (9 blocks).
+- Market slide cost line updated (2 free listings/month, unlimited with Plus, fee 100 DA + 5 %), replacing "Aucun frais pour l'étudiant". Stays stay free.
+- Website changed to **wasl.metwork.dz** (closing slide); static QR code (inline SVG made with `qrcode.react`, decoded back to `https://wasl.metwork.dz` with macOS CoreImage). `liens` slide removed.
+- Open: the domain must point to the Vercel app before the pitch (live site is still wasl-virid.vercel.app). The new revenue model differs from the spec ("student software fee = 0 DA", Pack Stagiaire B2B) — spec files not updated. Who pays the 100 DA + 5 % fee (buyer or seller) is not stated in the deck.
+
 ### 2026-12-16 — Pitch deck restyled: Stem font, more mint, website look
 - Font changed to **Stem** (Regular, Medium, Bold) from the user's Metwork Design System (`project/fonts/Stem-*.otf`), copied into the deck as assets. Kept to the deck only: the Wasl design system and the app still use Satoshi.
 - Deck rebuilt to look like the website, not a generic template: white header bar with the Wasl logo and chips ("Bootcamp 1.0 · Campus Reboot", slide number); navy rounded hero cards with the giant faint W and an orange full stop (cover, closing); mint pill tags; mint ground on the four service slides and the links slide; emerald panels holding the app screenshot in a phone with floating UI chips (Hôte vérifié, Bnat-Safe, Payé par un partenaire…); the floating pill dock at the bottom with the active service in mint; pastel stat cards (mint, peach, navy); the four white titles in pills on the cover. Lucide icons (same set as the app). Same 9 slides and copy.
