@@ -2,9 +2,11 @@ import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import rawSeed from "../data/oran_seed.json";
 import { triggerBusSaturationScore } from "../lib/api";
-import type { ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
+import type { TaxiGroup, ChatContext, ChatMessage, ChatThread, CorridorStop, LaCiteAlert, HostListing, MarketItem, MarketOffer, StayRequest, MarketplaceReward, Persona, SafePod, TabKey, TrustStatus, ViewMode, WaslBoxDrop, WaslChallenge, WaslStayHost, AppSettings, MarketPack, WholesaleCategory, WholesaleItemLine, WholesalePool } from "../types/wasl";
 import { FREE_LISTINGS_PER_MONTH, PACKS, generateStays } from "../data/catalog";
 import { MARKET_SEED, OFFER_SEED } from "../data/market";
+import { FUEL_DA_PER_KM, ZONE_COORDS, fuelSharePerPerson, routeKm, taxiFareDa, taxiShareDa, toMinutes } from "../data/routes";
+import { TAXI_SEED } from "../data/taxi";
 import { HOST_SEED, HOST_SEED_RATING, STAY_REQUEST_SEED, buildHostStay, hostDisplayName } from "../data/hosting";
 
 export interface ToastNotice {
@@ -164,6 +166,21 @@ export function countListingsThisMonth(items: MarketItem[], ownerId: string, now
   return items.filter((m) => m.ownerId === ownerId && (m.postedAt ?? 0) >= start).length;
 }
 
+/** Shared-taxi groups going to the same place at about the same time (within 20 min) that still have a seat. */
+export function findTaxiMatches(groups: TaxiGroup[], destination: string, time: string, origin?: string): TaxiGroup[] {
+  const t = toMinutes(time);
+  return groups
+    .filter(
+      (g) =>
+        g.status === "open" &&
+        g.members.length < g.seatsTotal &&
+        g.destinationZone === destination &&
+        (!origin || g.originZone === origin) &&
+        Math.abs(toMinutes(g.departureTime) - t) <= 20,
+    )
+    .sort((a, b) => Math.abs(toMinutes(a.departureTime) - t) - Math.abs(toMinutes(b.departureTime) - t));
+}
+
 export function computeLaw0113Cap(distanceKm: number, fuelCostPerKm: number, occupants: number): number {
   return Math.floor((distanceKm * fuelCostPerKm * 0.85) / Math.max(1, occupants));
 }
@@ -264,6 +281,17 @@ interface WaslState {
 
   simulateRushHour: (stopId?: string) => Promise<void>;
   joinSafePod: (podId: string, asDriver?: boolean) => void;
+  /** A student with a car offers a ride; riders and driver split the fuel cost. Returns false if invalid. */
+  publishRide: (input: { origin: string; destination: string; time: string; seats: number; vehicle: string; bnatSafe: boolean }) => boolean;
+  /** The driver removes a ride they published. */
+  removeMyRide: (podId: string) => void;
+  taxiGroups: TaxiGroup[];
+  /** Start a shared-taxi group (or join a matching one: see `findTaxiMatches`). Returns the new group id. */
+  createTaxiGroup: (input: { origin: string; destination: string; time: string; bnatSafe: boolean }) => string | null;
+  joinTaxiGroup: (groupId: string) => void;
+  leaveTaxiGroup: (groupId: string) => void;
+  /** The organizer confirms that the taxi is ordered. */
+  confirmTaxiGroup: (groupId: string) => void;
   claimWaslBox: (boxId: string, subsidyMode: "standard" | "csr") => void;
   unlockMobilityVouch: (method: "convocation" | "peer_vouch") => void;
   bookWaslStay: (stayId: string, purpose: string, nights: number) => void;
@@ -396,7 +424,7 @@ const INITIAL_WHOLESALE_POOLS: WholesalePool[] = [
 // The demo keeps what you did (offers, messages, listings, favourites) in this browser only, so a reload does not wipe it.
 // Nothing is sent anywhere. Bump the version when the seed data changes shape: old saves are then ignored.
 const STORAGE_KEY = "wasl-demo";
-const STORAGE_VERSION = 2;
+const STORAGE_VERSION = 3;
 
 const safeStorage = createJSONStorage<unknown>(() => {
   try {
@@ -428,6 +456,7 @@ export const useWaslStore = create<WaslState>()(
   selectedStopId: "usto_gate_1",
   redirectBanner: null,
   safePods: structuredClone(seed.safePods),
+  taxiGroups: structuredClone(TAXI_SEED),
   waslBoxes: structuredClone(seed.waslBoxes),
   waslStays: [
     ...(initialPersonas.amira ? [buildHostStay(HOST_SEED.amira, initialPersonas.amira, HOST_SEED_RATING.amira)] : []),
@@ -1154,6 +1183,167 @@ export const useWaslStore = create<WaslState>()(
     });
   },
 
+  publishRide: ({ origin, destination, time, seats, vehicle, bnatSafe }) => {
+    const persona = get().personas[get().activePersonaId];
+    if (!persona || persona.isAdmin) return false;
+    if (origin === destination || !/^\d{2}:\d{2}$/.test(time) || seats < 1 || seats > 4 || vehicle.trim().length < 3) return false;
+    const km = routeKm(origin, destination);
+    const first = persona.name.split(" ")[0];
+    const initial = persona.name.split(" ")[1]?.[0];
+    const from = ZONE_COORDS[origin as keyof typeof ZONE_COORDS] ?? ZONE_COORDS["USTO-MB"];
+    const pod: SafePod = {
+      id: `pod-u${Date.now()}`,
+      title: `${origin} -> ${destination}`,
+      mode: "carpool",
+      driverId: persona.id,
+      driverName: initial ? `${first} ${initial}.` : first,
+      driverGender: persona.gender,
+      driverTrustXp: persona.xp,
+      bnatSafe: bnatSafe && persona.gender === "F",
+      departureTime: time,
+      originId: "custom",
+      destinationZone: destination,
+      faculty: "Étudiant(e)",
+      distanceKm: km,
+      fuelCostPerKm: FUEL_DA_PER_KM,
+      occupants: seats + 1,
+      seatsTotal: seats,
+      seatsFilled: 0,
+      vtcBaselineDa: taxiFareDa(km),
+      cappedShareDa: fuelSharePerPerson(km, seats),
+      lat: from.lat,
+      lng: from.lng,
+      vehicle: vehicle.trim(),
+    };
+    const rawCoins = 25;
+    const room = Math.max(0, Math.min(DAILY_CAP - persona.dailyCoinsEarned, WEEKLY_CAP - persona.weeklyCoinsEarned));
+    const coins = Math.min(rawCoins, room);
+    const entry = {
+      id: `xp-${Date.now()}`,
+      action: "safepod_drive",
+      label: `Trajet proposé : ${origin} → ${destination}`,
+      xpDelta: 15,
+      coinsDelta: coins,
+      peerId: persona.id,
+      timestamp: new Date().toISOString(),
+    };
+    set((s) => ({
+      safePods: [pod, ...s.safePods],
+      personas: {
+        ...s.personas,
+        [persona.id]: {
+          ...persona,
+          vehicle: vehicle.trim(),
+          xp: persona.xp + 15,
+          coins: persona.coins + coins,
+          dailyCoinsEarned: persona.dailyCoinsEarned + coins,
+          weeklyCoinsEarned: persona.weeklyCoinsEarned + coins,
+          xpLedger: [entry, ...persona.xpLedger],
+        },
+      },
+    }));
+    get().pushToast({
+      title: "Trajet publié",
+      detail: `Chaque personne paie ${pod.cappedShareDa} DA d’essence, toi compris. +15 points${coins ? `, +${coins} pièces` : ""}.`,
+      tone: "mint",
+    });
+    return true;
+  },
+
+  removeMyRide: (podId) => {
+    const persona = get().personas[get().activePersonaId];
+    const pod = get().safePods.find((p) => p.id === podId);
+    if (!persona || !pod || pod.driverId !== persona.id) return;
+    set((s) => ({ safePods: s.safePods.filter((p) => p.id !== podId) }));
+    get().pushToast({ title: "Trajet retiré", detail: "Les étudiants qui avaient réservé sont prévenus.", tone: "teal" });
+  },
+
+  createTaxiGroup: ({ origin, destination, time, bnatSafe }) => {
+    const persona = get().personas[get().activePersonaId];
+    if (!persona || persona.isAdmin || origin === destination || !/^\d{2}:\d{2}$/.test(time)) return null;
+    const km = routeKm(origin, destination);
+    const first = persona.name.split(" ")[0];
+    const initial = persona.name.split(" ")[1]?.[0];
+    const name = initial ? `${first} ${initial}.` : first;
+    const group: TaxiGroup = {
+      id: `tx-u${Date.now()}`,
+      organizerId: persona.id,
+      organizerName: name,
+      organizerGender: persona.gender,
+      originZone: origin,
+      destinationZone: destination,
+      distanceKm: km,
+      departureTime: time,
+      seatsTotal: 4,
+      members: [{ id: persona.id, name }],
+      bnatSafe: bnatSafe && persona.gender === "F",
+      fareDa: taxiFareDa(km),
+      status: "open",
+    };
+    set((s) => ({ taxiGroups: [group, ...s.taxiGroups] }));
+    get().pushToast({
+      title: "Demande publiée",
+      detail: `Les étudiants qui vont à ${destination} vers ${time} peuvent te rejoindre. Taxi seul : ${group.fareDa} DA.`,
+      tone: "mint",
+    });
+    return group.id;
+  },
+
+  joinTaxiGroup: (groupId) => {
+    const persona = get().personas[get().activePersonaId];
+    const group = get().taxiGroups.find((g) => g.id === groupId);
+    if (!persona || persona.isAdmin || !group) return;
+    if (group.members.some((m) => m.id === persona.id)) return;
+    if (group.members.length >= group.seatsTotal || group.status === "ordered") return;
+    if (group.bnatSafe && persona.gender !== "F") {
+      get().pushToast({ title: "Groupe Bnat-Safe", detail: "Ce groupe est réservé aux étudiantes.", tone: "teal" });
+      return;
+    }
+    const first = persona.name.split(" ")[0];
+    const initial = persona.name.split(" ")[1]?.[0];
+    const name = initial ? `${first} ${initial}.` : first;
+    const newShare = taxiShareDa(group.fareDa, group.members.length + 1);
+    const savedDa = Math.max(0, group.fareDa - newShare);
+    set((s) => ({
+      taxiGroups: s.taxiGroups.map((g) => (g.id === groupId ? { ...g, members: [...g.members, { id: persona.id, name }] } : g)),
+      personas: { ...s.personas, [persona.id]: { ...persona, bourseSavedDa: persona.bourseSavedDa + savedDa } },
+    }));
+    get().pushToast({
+      title: `Taxi partagé · ${newShare} DA chacun`,
+      detail: `Au lieu de ${group.fareDa} DA tout seul : ${savedDa} DA économisés. ${group.organizerName} commande le taxi.`,
+      tone: "teal",
+    });
+  },
+
+  leaveTaxiGroup: (groupId) => {
+    const persona = get().personas[get().activePersonaId];
+    const group = get().taxiGroups.find((g) => g.id === groupId);
+    if (!persona || !group || group.status === "ordered") return;
+    set((s) => ({
+      taxiGroups: s.taxiGroups
+        .map((g) => (g.id === groupId ? { ...g, members: g.members.filter((m) => m.id !== persona.id) } : g))
+        // A group whose organizer leaves and that has nobody else disappears.
+        .filter((g) => g.members.length > 0),
+    }));
+    get().pushToast({ title: "Tu as quitté le groupe", detail: "Tu peux en rejoindre un autre ou créer ta demande.", tone: "teal" });
+  },
+
+  confirmTaxiGroup: (groupId) => {
+    const persona = get().personas[get().activePersonaId];
+    const group = get().taxiGroups.find((g) => g.id === groupId);
+    if (!persona || !group || group.organizerId !== persona.id || group.status === "ordered") return;
+    if (group.members.length < 2) {
+      get().pushToast({ title: "Il faut au moins 2 étudiants", detail: "Attends qu’un autre étudiant rejoigne le groupe.", tone: "teal" });
+      return;
+    }
+    set((s) => ({ taxiGroups: s.taxiGroups.map((g) => (g.id === groupId ? { ...g, status: "ordered" } : g)) }));
+    get().pushToast({
+      title: "Taxi commandé",
+      detail: `Chacun paie ${taxiShareDa(group.fareDa, group.members.length)} DA à ${persona.name.split(" ")[0]} au départ, ${group.departureTime}.`,
+      tone: "mint",
+    });
+  },
+
   claimWaslBox: (boxId, subsidyMode) => {
     const state = get();
     const persona = state.personas[state.activePersonaId];
@@ -1768,6 +1958,7 @@ export const useWaslStore = create<WaslState>()(
         marketplace: s.marketplace,
         packs: s.packs,
         safePods: s.safePods,
+        taxiGroups: s.taxiGroups,
         waslBoxes: s.waslBoxes,
         laCiteAlerts: s.laCiteAlerts,
         studentsRedirectedToday: s.studentsRedirectedToday,

@@ -244,7 +244,7 @@ export function RideCard({ pod, action }: { pod: SafePod; action?: React.ReactNo
               </span>
             )}
             <span className="rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-body">
-              {pod.faculty}
+              {pod.vehicle ?? pod.faculty}
             </span>
           </div>
           {action}

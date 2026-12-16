@@ -50,6 +50,8 @@ export interface Persona {
   xpLedger: XpLedgerEntry[];
   /** Wasl Plus subscription (1 500 DA / month). Null when not subscribed. */
   plus?: { since: string; passCode: string } | null;
+  /** Car of a student who offers carpool rides (set when publishing a first ride). */
+  vehicle?: string | null;
 }
 
 export interface AppSettings {
@@ -172,6 +174,28 @@ export interface SafePod {
   noShow?: boolean;
   /** Ledger entry created when the seat was booked, so a cancel can undo it exactly. */
   joinEntryId?: string;
+  /** Car shown on rides published by a student (for example "Dacia Logan grise"). */
+  vehicle?: string;
+}
+
+/** Students who share one taxi or VTC to the same place. The fare is the same for 1 or 4 people, so the more the cheaper. */
+export interface TaxiGroup {
+  id: string;
+  organizerId: string;
+  organizerName: string;
+  organizerGender: "F" | "M";
+  originZone: string;
+  destinationZone: string;
+  distanceKm: number;
+  departureTime: string;
+  seatsTotal: number;
+  /** Everyone in the group, organizer included. */
+  members: Array<{ id: string; name: string }>;
+  /** Women-only group (Bnat-Safe). */
+  bnatSafe: boolean;
+  /** Estimated fare of the whole car. */
+  fareDa: number;
+  status: "open" | "ordered";
 }
 
 export interface WaslBoxDrop {

@@ -1,20 +1,21 @@
 import { Suspense, lazy, useState } from "react";
-import { Bus, Car, Check, Info, MapPin } from "lucide-react";
+import { Bus, Car, Check, Info, MapPin, Plus, Users } from "lucide-react";
 import { computeLaw0113Cap, useWaslStore } from "../store/useWaslStore";
 import type { SafePod } from "../types/wasl";
 import { RideCard } from "./cards";
+import { ProposeRide } from "./ProposeRide";
+import { TaxiRequestSheet, TaxiShareView } from "./TaxiShare";
 const OranMap = lazy(() => import("./OranMap").then((m) => ({ default: m.OranMap })));
 const BusView = lazy(() => import("./BusView").then((m) => ({ default: m.BusView })));
 import { EmptyState, FlipPanel, ModeSwitch, PageIntro, matchesQuery } from "./ui";
 
-type GoMode = "rides" | "bus";
+type GoMode = "rides" | "taxi" | "bus";
 
 // Universal filters (no place names: Wasl works in any city).
-const FILTERS: Array<{ id: string; label: string; test: (p: SafePod) => boolean }> = [
+const FILTERS: Array<{ id: string; label: string; test: (p: SafePod, me: string) => boolean }> = [
   { id: "ALL", label: "Tous les trajets", test: () => true },
   { id: "free", label: "Places libres", test: (p) => p.seatsFilled < p.seatsTotal },
-  { id: "carpool", label: "Covoiturage", test: (p) => p.mode === "carpool" },
-  { id: "taxi", label: "Taxi partagé", test: (p) => p.mode === "taxi_split" },
+  { id: "mine", label: "Mes trajets", test: (p, me) => p.driverId === me },
   { id: "bus", label: "Navette", test: (p) => p.mode === "minibus" },
   { id: "bnat", label: "Bnat-Safe", test: (p) => p.bnatSafe },
 ];
@@ -26,15 +27,20 @@ export function WaslGoTab() {
   const joinSafePod = useWaslStore((s) => s.joinSafePod);
   const reportNoShow = useWaslStore((s) => s.reportNoShow);
   const cancelSafePod = useWaslStore((s) => s.cancelSafePod);
+  const removeMyRide = useWaslStore((s) => s.removeMyRide);
+  const me = useWaslStore((s) => s.activePersonaId);
 
   const [zone, setZone] = useState("ALL");
   const [goMode, setGoMode] = useState<GoMode>("rides");
+  const [proposing, setProposing] = useState(false);
+  const [requesting, setRequesting] = useState(false);
 
   const visible = safePods
     .filter(
       (p) =>
+        p.mode !== "taxi_split" && // shared taxis have their own tab
         (!bnatSafeMode || p.bnatSafe) &&
-        (FILTERS.find((f) => f.id === zone)?.test(p) ?? true) &&
+        (FILTERS.find((f) => f.id === zone)?.test(p, me) ?? true) &&
         matchesQuery(query, p.title, p.driverName, p.destinationZone),
     )
     .sort((a, b) => a.departureTime.localeCompare(b.departureTime));
@@ -44,8 +50,14 @@ export function WaslGoTab() {
       <PageIntro
         brand="go"
         title="Trajets"
-        subtitle="Partage un covoiturage ou prends le bus : à chaque étudiant son trajet le moins cher."
-      />
+        subtitle="Propose ta voiture, partage un taxi ou prends le bus : à chaque étudiant son trajet le moins cher."
+      >
+        {goMode === "rides" && (
+          <button type="button" onClick={() => setProposing(true)} className="w-btn w-btn-dark">
+            <Plus className="h-4 w-4" /> Proposer un trajet
+          </button>
+        )}
+      </PageIntro>
 
       <ModeSwitch<GoMode>
         label="Choisir le type de trajet"
@@ -53,6 +65,7 @@ export function WaslGoTab() {
         onChange={setGoMode}
         options={[
           { key: "rides", label: "Covoiturage", icon: Car },
+          { key: "taxi", label: "Taxi partagé", icon: Users },
           { key: "bus", label: "Bus & tram", icon: Bus },
         ]}
       />
@@ -62,6 +75,8 @@ export function WaslGoTab() {
           <Suspense fallback={<div className="h-[300px] rounded-3xl bg-sand" aria-busy="true" />}>
             <BusView />
           </Suspense>
+        ) : goMode === "taxi" ? (
+          <TaxiShareView onRequest={() => setRequesting(true)} />
         ) : (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -88,7 +103,14 @@ export function WaslGoTab() {
                       key={pod.id}
                       pod={pod}
                       action={
-                        pod.noShow ? (
+                        pod.driverId === me ? (
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <span className="rounded-full bg-go-soft px-3 py-1.5 text-xs font-bold text-go-deep">Ton trajet</span>
+                            <button type="button" onClick={() => removeMyRide(pod.id)} className="w-btn w-btn-ghost px-3 py-1.5">
+                              Retirer
+                            </button>
+                          </div>
+                        ) : pod.noShow ? (
                           <span className="rounded-full bg-alert-soft px-3 py-1.5 text-xs font-bold text-alert">Absent · −15 points</span>
                         ) : (
                           <div className="flex flex-wrap items-center justify-end gap-2">
@@ -105,11 +127,6 @@ export function WaslGoTab() {
                                 className="text-xs font-semibold text-muted underline underline-offset-4 hover:text-alert"
                               >
                                 Démo : absent
-                              </button>
-                            )}
-                            {pod.mode === "carpool" && !pod.joined && (
-                              <button type="button" onClick={() => joinSafePod(pod.id, true)} className="w-btn w-btn-ghost px-3 py-1.5">
-                                Je conduis
                               </button>
                             )}
                             <button
@@ -139,8 +156,8 @@ export function WaslGoTab() {
 
             <p className="flex items-start gap-2 text-sm text-muted">
               <Info className="mt-0.5 h-4 w-4 shrink-0" />
-              Le prix couvre seulement l’essence, partagée entre passagers (par exemple{" "}
-              {computeLaw0113Cap(9.5, 42, 4)} DA max pour USTO → Belgaïd). C’est ce qui rend le covoiturage légal (loi 01-13).
+              Les frais d’essence sont partagés entre tous, conducteur compris (par exemple{" "}
+              {computeLaw0113Cap(9.5, 42, 4)} DA chacun pour USTO → Belgaïd). Personne ne fait de bénéfice : c’est ce qui rend le covoiturage légal (loi 01-13).
             </p>
 
             <section className="space-y-2.5 pt-1">
@@ -155,6 +172,9 @@ export function WaslGoTab() {
           </div>
         )}
       </FlipPanel>
+
+      {proposing && <ProposeRide onClose={() => setProposing(false)} />}
+      {requesting && <TaxiRequestSheet onClose={() => setRequesting(false)} />}
     </div>
   );
 }
