@@ -26,8 +26,9 @@ import {
   X,
 } from "lucide-react";
 import { STAY_FEATURES } from "../data/catalog";
+import { checkStayReasonLocal, fetchStayReasonCheck } from "../lib/api";
 import { computeTrustStatus, useWaslStore } from "../store/useWaslStore";
-import type { WaslStayHost } from "../types/wasl";
+import type { StayReasonCategory, StayReasonCheckResult, WaslStayHost } from "../types/wasl";
 import { StayCard } from "./cards";
 import { displayFirstName } from "../data/people";
 import { stayPhotos } from "../data/photos";
@@ -485,6 +486,13 @@ function SearchSheet({
   );
 }
 
+const REASON_OPTIONS: Array<{ id: StayReasonCategory; label: string; sample: string }> = [
+  { id: "examens", label: "Examens", sample: "Examen L3 à USTO-MB du 4 au 7" },
+  { id: "stage", label: "Stage / PFE", sample: "Stage PFE à Es-Sénia cette semaine" },
+  { id: "soutenance", label: "Soutenance", sample: "Soutenance Master à Belgaïd" },
+  { id: "urgence", label: "Urgence", sample: "Problème de logement temporaire" },
+];
+
 function StaySheet({
   stay,
   initialNights,
@@ -502,12 +510,40 @@ function StaySheet({
   const [nights, setNights] = useState(initialNights);
   const [copied, setCopied] = useState(false);
   const [index, setIndex] = useState(0);
+  const [reasonCategory, setReasonCategory] = useState<StayReasonCategory>("examens");
+  const [reasonText, setReasonText] = useState("");
+  const [hasProof, setHasProof] = useState(true);
+  const [checkingReason, setCheckingReason] = useState(false);
+  const [reasonCheck, setReasonCheck] = useState<StayReasonCheckResult | null>(null);
   const art = (stay.art ?? [STAY_ART[stay.id] ?? ["bed", "green"]]) as Array<
     [Scene, Tone]
   >;
   const features = stay.features ?? [];
   const photos = stayPhotos(stay);
   const startThread = useWaslStore((s) => s.startThread);
+
+  useEffect(() => {
+    if (!reasonText.trim()) {
+      setReasonCheck(null);
+      setCheckingReason(false);
+      return;
+    }
+    setCheckingReason(true);
+    let active = true;
+    const timer = window.setTimeout(() => {
+      const local = checkStayReasonLocal(reasonCategory, reasonText, nights, hasProof);
+      if (active) setReasonCheck(local);
+      fetchStayReasonCheck(reasonCategory, reasonText, nights, hasProof).then((res) => {
+        if (!active) return;
+        setReasonCheck(res.data);
+        setCheckingReason(false);
+      });
+    }, 220);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [reasonCategory, reasonText, nights, hasProof]);
 
   return (
     <Portal>
@@ -663,6 +699,73 @@ function StaySheet({
                   ? "Fiche copiée, envoie-la à tes parents"
                   : "Partager la fiche avec mes parents"}
               </button>
+
+              {/* Required Estidafa Reason + AI Verification */}
+              <div className="rounded-2xl border border-line bg-sand p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-sm font-bold text-ink">Motif de la demande (obligatoire)</h3>
+                  {checkingReason && (
+                    <img src="/brand/animated/loading-icon.gif" alt="" className="h-5 w-5" />
+                  )}
+                </div>
+
+                <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  {REASON_OPTIONS.map((opt) => {
+                    const active = reasonCategory === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => {
+                          setReasonCategory(opt.id);
+                          if (!reasonText.trim()) setReasonText(opt.sample);
+                        }}
+                        className={`rounded-full px-2.5 py-1.5 text-xs font-bold transition ${
+                          active ? "bg-night text-white" : "bg-white text-ink hover:bg-sand-deep"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  value={reasonText}
+                  onChange={(e) => setReasonText(e.target.value)}
+                  placeholder="Ex. Examen L3 à USTO-MB du 4 au 7"
+                  aria-label="Motif du séjour"
+                  className="mt-2.5 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-leaf focus:outline-none"
+                />
+
+                <label className="mt-2.5 flex items-center gap-2 text-xs font-medium text-body">
+                  <input
+                    type="checkbox"
+                    checked={hasProof}
+                    onChange={(e) => setHasProof(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#059669]"
+                  />
+                  Convocation ou convention prête
+                </label>
+
+                {reasonCheck && (
+                  <div
+                    className={`mt-2.5 rounded-xl px-3 py-2 text-xs font-semibold ${
+                      reasonCheck.approved
+                        ? "bg-leaf-soft text-leaf-deep"
+                        : "bg-alert-soft text-alert"
+                    }`}
+                  >
+                    {reasonCheck.feedback}
+                    {reasonCheck.approved && reasonCheck.hostSummary && (
+                      <span className="mt-0.5 block font-normal text-body">
+                        Résumé pour l’hôte : {reasonCheck.hostSummary}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -679,19 +782,22 @@ function StaySheet({
             </div>
             <button
               type="button"
-              disabled={!canBook}
+              disabled={!canBook || checkingReason || !reasonCheck?.approved}
               onClick={() => {
-                bookWaslStay(stay.id, "", nights);
+                const catLabel = REASON_OPTIONS.find((r) => r.id === reasonCategory)?.label ?? reasonCategory;
+                bookWaslStay(stay.id, `${catLabel} — ${reasonText.trim()}`, nights);
                 onClose();
               }}
-              className="w-btn w-btn-primary px-6 py-3 text-sm"
+              className="w-btn w-btn-primary px-6 py-3 text-sm disabled:opacity-45"
             >
-              {canBook ? (
-                "Envoyer la demande"
-              ) : (
+              {!canBook ? (
                 <>
                   <Lock className="h-4 w-4" /> {lockedLabel}
                 </>
+              ) : !reasonCheck?.approved ? (
+                "Motif requis"
+              ) : (
+                "Envoyer la demande"
               )}
             </button>
           </div>

@@ -392,7 +392,7 @@ export function MarketplaceTab() {
 
   return (
     <div className="space-y-6">
-      <PageIntro title="Marketplace" tag={mode === "sell" ? "Mode vendeur" : undefined} subtitle="Achète et vends entre étudiants : chaussures, couvertures, ordinateurs, téléphones, livres… moins cher que le neuf, remis en main propre sur le campus.">
+      <PageIntro brand="market" title="Marketplace" tag={mode === "sell" ? "Mode vendeur" : undefined} subtitle="Achète et vends entre étudiants sur le campus, remis en main propre.">
         {mode === "buy" && (
           <button type="button" onClick={() => setSelling(true)} className="w-btn w-btn-dark">
             <Plus className="h-4 w-4" /> Vendre un objet

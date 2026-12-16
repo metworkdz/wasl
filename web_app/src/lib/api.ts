@@ -1,4 +1,15 @@
-import type { CoachResponse, ForecastResponse, TabKey } from "../types/wasl";
+import type {
+  AdvisorChatReply,
+  CoachResponse,
+  ForecastResponse,
+  LivingMode,
+  PricePredictionItem,
+  RankedPoolScore,
+  StayReasonCategory,
+  StayReasonCheckResult,
+  TabKey,
+  WholesalePool,
+} from "../types/wasl";
 import cacheData from "../data/oran_seed.json";
 import { API_BASE, BACKEND_ENABLED } from "./config";
 
@@ -110,6 +121,283 @@ export async function triggerBusSaturationScore(
       redirectTo: stopId !== "tram_usto" ? "tram_usto" : "bir_el_djir",
       latencyMs: Number(Math.max(0.8, performance.now() - t0).toFixed(2)),
       online: false,
+    };
+  }
+}
+
+export function rankWholesalePoolsLocal(pools: WholesalePool[], preferredZone = ""): RankedPoolScore[] {
+  const pref = preferredZone.trim().toLowerCase();
+  const scored = pools.map((p) => {
+    const target = Math.max(1, p.targetMembers);
+    const fillRatio = p.currentMembers / target;
+    let velocity = 0.15 + fillRatio * 0.2;
+    if (fillRatio >= 0.8 && fillRatio < 1) {
+      velocity = 0.5;
+    } else if (fillRatio >= 0.5 && fillRatio < 1) {
+      velocity = 0.3 + (fillRatio - 0.5) * 0.25;
+    } else if (fillRatio >= 1) {
+      velocity = 0.1;
+    }
+    const savingsNorm = Math.min(1, Math.max(0, (p.retailValueDa - p.shareDa) / 1000));
+    const zoneMatch = pref && p.pickupSpot.toLowerCase().includes(pref) ? 1 : 0.4;
+    const score = Number((velocity + 0.3 * savingsNorm + 0.2 * zoneMatch).toFixed(3));
+    const spotsLeft = target - p.currentMembers;
+    let urgencyTag: string | null = null;
+    if (spotsLeft <= 0) urgencyTag = "Tarif gros débloqué";
+    else if (spotsLeft === 1) urgencyTag = "Plus que 1 place !";
+    else if (spotsLeft === 2) urgencyTag = "Presque complet";
+    return { poolId: p.id, score, urgencyTag };
+  });
+  return scored.sort((a, b) => b.score - a.score);
+}
+
+export async function fetchPoolRanking(
+  pools: WholesalePool[],
+  preferredZone = ""
+): Promise<{ data: RankedPoolScore[]; online: boolean }> {
+  try {
+    const res = await postWithTimeout<{ ranked: RankedPoolScore[] }>("/api/score", {
+      action: "pool_rank",
+      pools,
+      preferred_zone: preferredZone,
+    });
+    return { data: res.ranked, online: true };
+  } catch {
+    return { data: rankWholesalePoolsLocal(pools, preferredZone), online: false };
+  }
+}
+
+export function checkStayReasonLocal(
+  category: StayReasonCategory,
+  reasonText: string,
+  nights: number,
+  hasProof: boolean
+): StayReasonCheckResult {
+  const t0 = performance.now();
+  const labels: Record<StayReasonCategory, string> = {
+    examens: "Examens / Rattrapage",
+    stage: "Stage / PFE",
+    soutenance: "Soutenance / Concours",
+    urgence: "Urgence campus",
+  };
+  const text = reasonText.trim();
+  const lower = text.toLowerCase();
+  const blockedWords = ["vacance", "tourisme", "plage", "fete", "fête", "soiree", "soirée", "balade", "holiday", "loisir"];
+
+  if (text.length < 8) {
+    return {
+      approved: false,
+      priority: "blocked",
+      hostSummary: "",
+      feedback: "Précise brièvement ton besoin étudiant (au moins 8 caractères).",
+      latencyMs: Number(Math.max(0.6, performance.now() - t0).toFixed(2)),
+    };
+  }
+  if (blockedWords.some((w) => lower.includes(w))) {
+    return {
+      approved: false,
+      priority: "blocked",
+      hostSummary: "",
+      feedback: "Estidafa est réservé aux examens, stages, soutenances ou urgences — pas aux vacances.",
+      latencyMs: Number(Math.max(0.6, performance.now() - t0).toFixed(2)),
+    };
+  }
+  const high = hasProof || category === "urgence" || category === "examens" || category === "soutenance";
+  const proofTag = hasProof ? " · justificatif prêt" : "";
+  return {
+    approved: true,
+    priority: high ? "high" : "normal",
+    hostSummary: `${labels[category]} · ${nights} nuits${proofTag}`,
+    feedback: high ? "Motif validé par l’IA · demande prioritaire." : "Motif académique validé par l’IA.",
+    latencyMs: Number(Math.max(0.6, performance.now() - t0).toFixed(2)),
+  };
+}
+
+export async function fetchStayReasonCheck(
+  category: StayReasonCategory,
+  reasonText: string,
+  nights: number,
+  hasProof: boolean
+): Promise<{ data: StayReasonCheckResult; online: boolean }> {
+  try {
+    const data = await postWithTimeout<StayReasonCheckResult>("/api/score", {
+      action: "stay_reason_check",
+      reason_category: category,
+      reason_text: reasonText,
+      nights,
+      has_proof: hasProof,
+    });
+    return { data, online: true };
+  } catch {
+    return { data: checkStayReasonLocal(category, reasonText, nights, hasProof), online: false };
+  }
+}
+
+export function getOranPricePredictionsLocal(
+  _budgetDa: number,
+  livingMode: LivingMode
+): PricePredictionItem[] {
+  return [
+    {
+      id: "pates",
+      name: "Pâtes 500 g (×3)",
+      retailDa: 270,
+      waslDa: 195,
+      trendLabel: "+8 % fin de mois",
+      actionLabel: "En gros",
+      tab: "pools",
+      category: "gros",
+    },
+    {
+      id: "huile",
+      name: "Huile 1 L + Thon (×4)",
+      retailDa: 720,
+      waslDa: 520,
+      trendLabel: "−28 % en gros",
+      actionLabel: "En gros",
+      tab: "pools",
+      category: "gros",
+    },
+    {
+      id: "panier",
+      name: "Dîner : Snack vs Panier",
+      retailDa: 400,
+      waslDa: 150,
+      trendLabel: "−62 % soir",
+      actionLabel: "Paniers",
+      tab: "waslbox",
+      category: "food",
+    },
+    {
+      id: "resto_u",
+      name: "Déjeuner Resto U",
+      retailDa: 380,
+      waslDa: 2,
+      trendLabel: "Subventionné ONOU",
+      actionLabel: "Paniers",
+      tab: "waslbox",
+      category: "food",
+    },
+    {
+      id: "trajet",
+      name: "USTO ↔ Belgaïd",
+      retailDa: 600,
+      waslDa: livingMode === "famille" ? 150 : 40,
+      trendLabel: "0 DA Bus ETU",
+      actionLabel: "Trajets",
+      tab: "waslgo",
+      category: "transport",
+    },
+  ];
+}
+
+export async function fetchOranPricePredictions(
+  budgetDa: number,
+  livingMode: LivingMode
+): Promise<{ items: PricePredictionItem[]; online: boolean }> {
+  try {
+    const res = await postWithTimeout<{ items: PricePredictionItem[] }>("/api/score", {
+      action: "price_predict",
+      budget_da: budgetDa,
+      living_mode: livingMode,
+    });
+    return { items: res.items, online: true };
+  } catch {
+    return { items: getOranPricePredictionsLocal(budgetDa, livingMode), online: false };
+  }
+}
+
+export interface AdvisorProfileContext {
+  days_since_bourse: number;
+  saved_da: number;
+  vtc_spend_da: number;
+  snacks_spend_da: number;
+  coins: number;
+  trust_tier: number;
+  has_plus: boolean;
+  active_pools_joined: number;
+}
+
+export async function sendAdvisorChat(
+  message: string,
+  budgetDa: number,
+  livingMode: LivingMode,
+  history: Array<{ role: "user" | "assistant"; content: string }>,
+  profileContext?: AdvisorProfileContext
+): Promise<{ data: AdvisorChatReply; online: boolean }> {
+  try {
+    const data = await postWithTimeout<AdvisorChatReply>(
+      "/api/chat",
+      {
+        message,
+        budget_da: budgetDa,
+        living_mode: livingMode,
+        history,
+        profile_context: profileContext ?? {},
+      },
+      28000
+    );
+    return { data, online: true };
+  } catch {
+    const t0 = performance.now();
+    const low = message.toLowerCase();
+    if (/(transport|vtc|bus|tram|yassir|belgaid|ترونسبور|طاكسي)/.test(low)) {
+      return {
+        online: false,
+        data: {
+          reply: `بميزانية ${budgetDa.toLocaleString("fr-FR")} دج: تفادى الـ VTC (600 دج). استعمل Bus ETU بـ Réservili (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج باش توفر حتى 1 800 دج فالشهر.`,
+          suggested_tab: "waslgo",
+          cta_label: "Voir Bus ETU & Trajets",
+          model: "Wasl Éco (hors ligne)",
+          cached: true,
+          pii_stripped: true,
+          latency_ms: Number(Math.max(0.8, performance.now() - t0).toFixed(2)),
+        },
+      };
+    }
+    if (/(جملة|gros|شراء|courses|pack|قضيان)/.test(low)) {
+      const grosPart = Math.round(budgetDa * 0.5);
+      const grosVal = Math.round(grosPart / 0.72);
+      return {
+        online: false,
+        data: {
+          reply: `فـ الجملة (10 طلبة = −28%): ${grosPart.toLocaleString("fr-FR")} دج تولي ${grosVal.toLocaleString("fr-FR")} دج قفة (مقرونة، زيت، طون، عدس) وتنقص مصروف السوبيرات.`,
+          suggested_tab: "pools",
+          cta_label: "Ouvrir En gros",
+          model: "Wasl Éco (hors ligne)",
+          cached: true,
+          pii_stripped: true,
+          latency_ms: Number(Math.max(0.8, performance.now() - t0).toFixed(2)),
+        },
+      };
+    }
+    if (/(قفة|سناك|ماكلة|panier|resto|gaspillage|food)/.test(low)) {
+      return {
+        online: false,
+        data: {
+          reply: "الفطور فـ Resto U بـ 1,20 دج، وفالعشاء بدّل السناك (400 دج) بـ Panier du soir بـ 150 دج (−62% ضد التبذير).",
+          suggested_tab: "waslbox",
+          cta_label: "Voir les Paniers",
+          model: "Wasl Éco (hors ligne)",
+          cached: true,
+          pii_stripped: true,
+          latency_ms: Number(Math.max(0.8, performance.now() - t0).toFixed(2)),
+        },
+      };
+    }
+    const grosPart = Math.round(budgetDa * 0.45);
+    const grosVal = Math.round(grosPart / 0.72);
+    return {
+      online: false,
+      data: {
+        reply: `توزيع ذكي لـ ${budgetDa.toLocaleString("fr-FR")} دج: خصّص ${grosPart.toLocaleString("fr-FR")} دج لـ En gros (تولي ${grosVal.toLocaleString("fr-FR")} دج قفة)، واستعمل Resto U + Paniers المساء + Bus ETU بـ 0 دج.`,
+        suggested_tab: "pools",
+        cta_label: "Voir En gros (−28 %)",
+        model: "Wasl Éco (hors ligne)",
+        cached: true,
+        pii_stripped: true,
+        latency_ms: Number(Math.max(0.8, performance.now() - t0).toFixed(2)),
+      },
     };
   }
 }

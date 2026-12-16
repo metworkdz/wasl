@@ -12,14 +12,17 @@ import {
   Settings,
   ShieldAlert,
   Star,
+  Trophy,
+  Users,
   UtensilsCrossed,
-  Wallet,
+  Zap,
 } from "lucide-react";
 import { evaluateBadges } from "../lib/badges";
-import { useWaslStore } from "../store/useWaslStore";
+import { computeTrustStatus, useWaslStore } from "../store/useWaslStore";
 import type { AppSettings } from "../types/wasl";
 import { Avatar } from "./AppHeader";
 import { BadgeMedal } from "./BadgeMedal";
+import { WaslCoinIcon } from "./Brand";
 import { BOX_PHOTOS, MARKET_FALLBACK, stayPhotos } from "../data/photos";
 import { BOX_ART, Illustration, STAY_ART, type Scene, type Tone } from "./Illustration";
 import { Photo } from "./Photo";
@@ -122,12 +125,18 @@ export function ProfileTab() {
   const marketItems = useWaslStore((s) => s.marketItems);
   const openStay = useWaslStore((s) => s.openStay);
   const setActiveTab = useWaslStore((s) => s.setActiveTab);
+  const openWholesalePools = useWaslStore((s) => s.openWholesalePools);
+  const challenges = useWaslStore((s) => s.challenges);
+  const claimChallengeReward = useWaslStore((s) => s.claimChallengeReward);
   const settings = useWaslStore((s) => s.settings);
   const setSetting = useWaslStore((s) => s.setSetting);
   const [passOpen, setPassOpen] = useState(false);
 
   const persona = personas[activePersonaId];
-  const earned = evaluateBadges(persona).filter((b) => b.tier);
+  const trust = computeTrustStatus(persona);
+  const allBadges = evaluateBadges(persona);
+  const displayBadges = [...allBadges.filter((b) => b.tier), ...allBadges.filter((b) => !b.tier)].slice(0, 4);
+  const streakDays = Math.max(3, persona.xpLedger.length + 7);
   const ratedIds = new Set(persona.xpLedger.map((e) => e.peerId));
   const staysToRate = persona.xpLedger.filter((e) => e.action === "waslstay_request" && !ratedIds.has(e.id));
   const favs = [
@@ -145,28 +154,132 @@ export function ProfileTab() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      {/* Name + badges only; the card opens the progression page. */}
-      <button type="button" onClick={() => setActiveTab("progress")} className="w-card flex w-full items-center gap-4 p-5 text-left">
-        <Avatar name={persona.name} size={64} plus={Boolean(persona.plus)} />
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-2">
-            <span className="text-xl font-bold text-ink">{persona.name}</span>
-            {persona.verifiedId && <BadgeCheck className="h-5 w-5 text-leaf" aria-label="Vérifié" />}
+      {/* Gamified centered Profile hero matching Wasl palette */}
+      <section className="w-raise rounded-3xl bg-night p-5 text-white sm:p-6">
+        <div className="flex flex-col items-center text-center">
+          <Avatar name={persona.name} size={78} plus={Boolean(persona.plus)} />
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5">
+            <h1 className="text-xl font-bold tracking-tight">{persona.name}</h1>
+            {persona.verifiedId && <BadgeCheck className="h-5 w-5 text-brand" aria-label="Vérifié" />}
             {persona.plus && (
-              <span className="w-plus-badge">
-                <Crown className="h-3.5 w-3.5" /> Plus
+              <span className="w-plus-badge ml-1">
+                <Crown className="h-3 w-3" /> Plus
               </span>
             )}
-          </span>
-          <span className="mt-2 flex flex-wrap gap-1.5">
-            {earned.slice(0, 6).map((b) => (
-              <BadgeMedal key={b.def.id} badge={b} size="sm" />
-            ))}
-          </span>
-          <span className="mt-2 block text-xs font-semibold text-muted">Voir mon niveau, mes points et mes badges</span>
-        </span>
-        <ChevronRight className="h-5 w-5 shrink-0 text-muted" />
-      </button>
+          </div>
+          <p className="mt-0.5 text-xs font-semibold tracking-wider text-[#a3b3bb] uppercase">
+            Niveau {trust.tier} · {trust.rankLabel}
+          </p>
+        </div>
+
+        {/* 3-stat row (Streak, Rank Points, Wasl Coins) */}
+        <div className="mt-5 grid grid-cols-3 gap-2.5">
+          <div className="rounded-2xl border border-white/15 bg-white/5 px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#a3b3bb]">
+              <Zap className="h-3.5 w-3.5 text-sun" />
+              Série
+            </div>
+            <p className="mt-1 text-base font-bold tabular-nums text-white">{streakDays} j</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab("progress")}
+            className="rounded-2xl border border-white/15 bg-white/5 px-3 py-2.5 text-left transition hover:bg-white/10"
+          >
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#a3b3bb]">
+              <Star className="h-3.5 w-3.5 text-brand" />
+              Points
+            </div>
+            <p className="mt-1 text-base font-bold tabular-nums text-white">{persona.xp}</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("coins")}
+            className="rounded-2xl border border-white/15 bg-white/5 px-3 py-2.5 text-left transition hover:bg-white/10"
+          >
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#a3b3bb]">
+              <WaslCoinIcon size={14} />
+              Pièces
+            </div>
+            <p className="mt-1 text-base font-bold tabular-nums text-white">{persona.coins}</p>
+          </button>
+        </div>
+      </section>
+
+      {/* Badges row */}
+      <section className="w-card p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-ink">Badges</h2>
+          <button
+            type="button"
+            onClick={() => setActiveTab("progress")}
+            className="text-xs font-bold text-leaf-deep hover:underline"
+          >
+            Tout voir
+          </button>
+        </div>
+        <div className="mt-4 grid grid-cols-4 justify-items-center gap-2">
+          {displayBadges.map((b) => (
+            <button
+              key={b.def.id}
+              type="button"
+              onClick={() => setActiveTab("progress")}
+              className="flex flex-col items-center gap-1.5 text-center transition hover:scale-105"
+            >
+              <BadgeMedal badge={b} size="sm" />
+              <span className="line-clamp-1 text-[11px] font-semibold text-body">{b.def.name}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Succès & Défis (Progress bars matching screenshot layout) */}
+      <section className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-base font-bold text-ink">Succès</h2>
+          <button
+            type="button"
+            onClick={() => setActiveTab("coins")}
+            className="text-xs font-bold text-leaf-deep hover:underline"
+          >
+            Défis
+          </button>
+        </div>
+        {challenges.slice(0, 3).map((ch, idx) => {
+          const pct = Math.min(100, Math.round((ch.progress / Math.max(1, ch.target)) * 100));
+          const complete = ch.progress >= ch.target;
+          const barClass = idx === 0 ? "bg-brand" : idx === 1 ? "bg-sun" : "bg-bnat";
+          const iconBg = idx === 0 ? "bg-leaf-soft text-leaf-deep" : idx === 1 ? "bg-sun-soft text-gold-deep" : "bg-bnat-soft text-bnat";
+          return (
+            <article key={ch.id} className="w-card flex items-center gap-3.5 p-4">
+              <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconBg}`}>
+                <Trophy className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="truncate text-sm font-bold text-ink">{ch.title}</p>
+                  <span className="shrink-0 text-xs font-bold tabular-nums text-muted">
+                    {ch.progress}/{ch.target}
+                  </span>
+                </div>
+                <p className="truncate text-xs text-muted">{ch.description}</p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-sand-deep">
+                  <div className={`h-full rounded-full transition-all duration-300 ${barClass}`} style={{ width: `${pct}%` }} />
+                </div>
+              </div>
+              {complete && !ch.claimed && (
+                <button
+                  type="button"
+                  onClick={() => claimChallengeReward(ch.id)}
+                  className="w-btn w-btn-gold shrink-0 px-3 py-1.5 text-xs"
+                >
+                  +{ch.rewardCoins}
+                </button>
+              )}
+            </article>
+          );
+        })}
+      </section>
 
       {persona.safetyStrikes > 0 && (
         <section className="flex flex-col gap-3 rounded-3xl bg-alert-soft p-5 sm:flex-row sm:items-center">
@@ -267,7 +380,7 @@ export function ProfileTab() {
 
       {/* Account shortcuts */}
       <section className="w-card overflow-hidden">
-        <LinkRow icon={Wallet} label="Portefeuille et économies" onClick={() => setActiveTab("waslwallet")} />
+        <LinkRow icon={Users} label="Achats groupés (en gros)" onClick={openWholesalePools} />
         <LinkRow icon={Megaphone} label="Signaler un problème" onClick={() => setActiveTab("lacite")} />
       </section>
 

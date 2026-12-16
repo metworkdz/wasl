@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Info } from "lucide-react";
+import { Check, ChevronDown, Info, ShoppingBag, Users } from "lucide-react";
 import { fetchForecast, forecastLocal, type ForecastInput } from "../lib/api";
 import { useWaslStore } from "../store/useWaslStore";
 import type { ForecastResponse } from "../types/wasl";
 import { BoxCard } from "./cards";
-import { EmptyState, PageIntro, matchesQuery } from "./ui";
+import { WholesalePoolsTab } from "./WholesalePoolsTab";
+import { EmptyState, FlipPanel, ModeSwitch, PageIntro, matchesQuery } from "./ui";
 
 function buildInput(thursday: boolean, exam: boolean, rain: number, bourseDay: number): ForecastInput {
   return {
@@ -28,6 +29,9 @@ export function WaslBoxTab() {
   const claimWaslBox = useWaslStore((s) => s.claimWaslBox);
   const activePersonaId = useWaslStore((s) => s.activePersonaId);
   const setBackendOnline = useWaslStore((s) => s.setBackendOnline);
+  const boxMode = useWaslStore((s) => s.boxMode);
+  const setBoxMode = useWaslStore((s) => s.setBoxMode);
+  const wholesalePools = useWaslStore((s) => s.wholesalePools);
 
   const [thursday, setThursday] = useState(true);
   const [exam, setExam] = useState(false);
@@ -57,14 +61,34 @@ export function WaslBoxTab() {
   }, [thursday, exam, rain, bourseDay, setBackendOnline]);
 
   const visible = waslBoxes.filter((b) => matchesQuery(query, b.vendorName, b.itemSummary));
+  const openPoolsCount = wholesalePools.filter((p) => p.currentMembers < p.targetMembers).length;
 
   return (
     <div className="space-y-8">
       <PageIntro
         brand="box"
-        title="Paniers"
-        subtitle="Les boulangeries et le Resto U vendent leurs invendus du soir à petit prix. Retrait entre 19 h et 21 h 30."
+        title={boxMode === "boxes" ? "Paniers" : "Achats groupés"}
+        subtitle={
+          boxMode === "boxes"
+            ? "Invendus du soir à petit prix · retrait 19 h – 21 h 30."
+            : undefined
+        }
       />
+      <ModeSwitch
+        label="Choisir entre paniers du soir et achats groupés"
+        value={boxMode}
+        onChange={setBoxMode}
+        options={[
+          { key: "boxes", label: "Paniers", icon: ShoppingBag },
+          { key: "pools", label: "En gros", icon: Users, badge: openPoolsCount },
+        ]}
+      />
+
+      <FlipPanel modeKey={boxMode}>
+        {boxMode === "pools" ? (
+          <WholesalePoolsTab embedded />
+        ) : (
+          <div className="space-y-8">
 
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="rounded-3xl bg-night p-6 text-white">
@@ -176,6 +200,9 @@ export function WaslBoxTab() {
         <Info className="mt-0.5 h-4 w-4 shrink-0" />
         L’estimation du Resto U vient d’un modèle entraîné sur les présences passées, la météo et le calendrier.
       </p>
+          </div>
+        )}
+      </FlipPanel>
     </div>
   );
 }

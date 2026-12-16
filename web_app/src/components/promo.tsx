@@ -56,7 +56,13 @@ export function SponsorSlides() {
                 {s.cta} <ArrowRight className="h-4 w-4" />
               </button>
             </div>
-            <Illustration scene={s.scene as Scene} tone={s.tone as Tone} className="h-24 w-24 shrink-0 rounded-2xl sm:h-28 sm:w-28" />
+            {s.logo ? (
+              <div className="flex h-20 w-24 shrink-0 items-center justify-center rounded-2xl bg-white p-2.5 shadow-xs sm:h-24 sm:w-28">
+                <img src={s.logo} alt={s.eyebrow} className="max-h-full max-w-full rounded-lg object-contain" />
+              </div>
+            ) : (
+              <Illustration scene={s.scene as Scene} tone={s.tone as Tone} className="h-24 w-24 shrink-0 rounded-2xl sm:h-28 sm:w-28" />
+            )}
           </article>
         ))}
       </div>
