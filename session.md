@@ -101,6 +101,10 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Pushed, deployed, wasl-api disconnected from GitHub
+- Pushed `main` (`10a6adb..d559e9e`): Jobs crash fix, README/LICENSE (EURL METWORK), docs fixes. Site `wasl` auto-deployed (Ready); production audit clean.
+- `wasl-api` had also been triggered by the push and failed (root directory not `ml_engine`; harmless, last good API deployment stayed live). On the user's request ran `npx vercel git disconnect` in `ml_engine/`: **`wasl-api` no longer deploys on pushes.** Only `wasl` (the site) does. To update the API, deploy manually from `ml_engine/` with `npx vercel deploy --prod`, only when asked. The Vercel project `wasl` is still connected to GitHub.
+
 ### 2026-12-16 — Copyright notice (EURL METWORK)
 - `README.md`: new section "Copyright and permitted use" under the title (English and French) saying Wasl is a product of EURL METWORK, the repo is public only for the hackathon jury to evaluate, and use, copying, modifying, hosting or building on it without written permission is forbidden; copyright line added at the very bottom.
 - New `LICENSE` file: proprietary "All rights reserved" notice (English and French), with a note that third-party libraries and the Satoshi font keep their own licences. Not an open-source licence on purpose.
