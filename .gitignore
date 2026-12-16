@@ -35,3 +35,9 @@ env.local*
 **/env.local*
 .vercel
 .env*
+
+# Internal working notes (kept locally, not published to the public repo)
+/session.md
+/CLAUDE.md
+/PLAN.md
+/DEPLOY_GUIDE.md
