@@ -1,0 +1,32 @@
+<!-- @dsCard height=320 -->
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>
+html,body{margin:0;padding:0;background:var(--paper)}
+svg{display:block}
+.ground{fill:var(--paper)}
+.night{fill:var(--night)}.brand{fill:var(--brand)}.sun{fill:var(--sun)}.leafdeep{fill:var(--leaf-deep)}.leafsoft{fill:var(--leaf-soft)}.sand{fill:var(--sand-deep)}
+.dot{fill:var(--brand)}.dot2{fill:var(--sun)}
+.name{font-family:var(--font-sans);font-weight:700;font-size:120px;letter-spacing:-0.03em;fill:var(--ink)}
+.tag{font-family:var(--font-sans);font-weight:500;font-size:14px;fill:var(--muted)}
+</style></head><body>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" width="960" height="320" role="img" aria-label="Wasl">
+<!--
+blocks: night 240x160 (radius-sheet 24), brand disc r80, sun disc r80, leaf-deep stadium 240x160 (radius 80), leaf-soft and sand-deep upright pills 80x160 (radius 40).
+arrangement: a flush two-row grid on an 80px pitch right of x=480; the night slab top-left, discs diagonal, pills bleeding off the right edge.
+pattern: discs and pills (soft, friendly, large radii) plus a 4x3 grid of dots at a 40px pitch cut into the night slab, dots at one pitch stand for the link Wasl makes.
+steps and radii: 80px pitch (multiples of space-16 and space-8), dots r8, radius-sheet 24 on the slab, half-short-side radii on pills.
+-->
+<rect class="ground" width="960" height="320"/>
+<rect class="night" x="480" y="0" width="240" height="160" rx="24" ry="24"/>
+<g>
+<circle class="dot" cx="520" cy="40" r="8"/><circle class="dot2" cx="560" cy="40" r="8"/><circle class="dot" cx="600" cy="40" r="8"/><circle class="dot2" cx="640" cy="40" r="8"/>
+<circle class="dot2" cx="520" cy="80" r="8"/><circle class="dot" cx="560" cy="80" r="8"/><circle class="dot2" cx="600" cy="80" r="8"/><circle class="dot" cx="640" cy="80" r="8"/>
+<circle class="dot" cx="520" cy="120" r="8"/><circle class="dot2" cx="560" cy="120" r="8"/><circle class="dot" cx="600" cy="120" r="8"/><circle class="dot2" cx="640" cy="120" r="8"/>
+</g>
+<circle class="brand" cx="800" cy="80" r="80"/>
+<rect class="leafsoft" x="880" y="0" width="80" height="160" rx="40" ry="40"/>
+<circle class="sun" cx="560" cy="240" r="80"/>
+<rect class="leafdeep" x="640" y="160" width="240" height="160" rx="80" ry="80"/>
+<rect class="sand" x="880" y="160" width="80" height="160" rx="40" ry="40"/>
+<text class="name" x="40" y="236">Wasl</text>
+<text class="tag" x="44" y="284">La vie étudiante à Oran</text>
+</svg></body></html>

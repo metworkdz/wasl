@@ -35,6 +35,9 @@ Running log of every change Claude Code makes to this project. **Read this first
 - **Navigation:** 5 tabs in the bottom menu: Accueil, Séjours, Trajets, Paniers, Marketplace (student resale). Top right: coins chip → Coins page, Messages button, profile avatar. Profil → name card → `progress` page (level, points, badges). Profil / Marketplace → `plus` page.
 - **Pricing rule:** stays are **100 % free** (no price anywhere). Rides and food baskets have a price. **Baskets are NOT free** (decided 2026-12-16): the student pays the reduced bakery price at pickup. The only exception is the sponsor-funded solidarity basket (Profil toggle / Paniers page), which a partner pays: the screens say "Payé par un partenaire", never "Gratuit", and the ticket is identical for everyone. Wasl Plus is 1 900 DA/month; subscribing is a **demo toggle**, no payment is taken.
 
+### Design system (repo root `design-system/`)
+Tokens, components, logos and brand book for the app and for pitch/social supports; start at `design-system/README.md`. Published copy: https://claude.ai/artifact/HGH5ipKP8TqGfyJ4WPmqYT. Change `tokens.json` first, regenerate `tokens.css`, mirror in `web_app/src/index.css`.
+
 ### Key files (web_app/src)
 | File | Role |
 | :--- | :--- |
@@ -93,6 +96,13 @@ Running log of every change Claude Code makes to this project. **Read this first
 ---
 
 ## Log
+
+### 2026-12-16 — Phase 4 (round 2): Wasl design system
+- **New folder `design-system/`** (repo root, outside the app): `DESIGN_SYSTEM.md` (brand book: voice, colour, type, shape, motion, icons, logo, pitch/social rules), `tokens.json` (32 colours with usage + contrast notes, 3 type groups Product / Pitch and print / Arabic, spacing, radius, shadows, layout), `tokens.css` (generated from it), `components/` (`bundle.css` + Button, Chip, ModeSwitch, BottomDock, Card, Badge, ProgressBar, Input, Toast, each with `preview.html` + `README.md`, plus `Cover/preview.html`), `assets/` (Logos, Services, AppIcons, each with a README; copies of `web_app/public` files, new white-W icon included), `FONTS.md`, `README.md`.
+- **Published copy** (private): https://claude.ai/artifact/HGH5ipKP8TqGfyJ4WPmqYT (Design System type, slug `83b4491e-88ee-4169-9f30-2a7318392480`). The uploader rejected the Illustrator XML prolog of the big SVGs, so the uploaded copies have it removed; the repo copies are untouched.
+- **Fonts are deliberately not bundled.** Satoshi's licence (ITF FFL) forbids passing the files on or serving them to third parties from a shared page; KO Sans has no licence file. The system names both in `type.families` (fallback `system-ui`); `FONTS.md` says where to download. Previews therefore show the fallback face unless Satoshi is installed.
+- **Choices to confirm:** logo clear space / minimum sizes, the pitch scale (1920×1080, 72/44/26/22 px) and the Pitch and print type styles are proposals, not taken from the app. Known gaps flagged in the system: `line` borders are 1.2:1 (input edge below WCAG 3:1); the app's own high-contrast mode keeps `line` at 1.75:1.
+- No app code changed. `npx tsc -b` and `npm run build` unaffected. Preview pages checked in headless Chrome (all 10 render, tokens and logos correct). Work is on branch `update-2` (not pushed).
 
 ### 2026-12-16 — Phase 3 (round 2): swipe between the five menu pages
 - **Swipe strip.** Accueil, Séjours, Trajets, Paniers and Marketplace now sit side by side in a horizontal scroll-snap strip (`components/PagerView.tsx`): swipe or scroll sideways to move between them, like the reference artifact. Each page scrolls up/down on its own and keeps its place when you leave and come back. Inactive pages are `inert`. Tapping the bottom menu scrolls the strip (smooth, instant under reduced motion); swiping updates the menu (`setActiveTab`, store stays the source of truth). A "menu-driven move" flag stops the scroll events of that animation from being read as a swipe (ends on `scrollend`/stillness). Left/right arrow keys change page unless typing in a field or a dialog is open. Pages mount lazily (shown + neighbours now, the rest when idle); resize keeps the shown page aligned.

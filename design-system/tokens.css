@@ -1,0 +1,74 @@
+/* Wasl — generated from tokens.json */
+:root, [data-theme="light"] {
+  --ink: #00293b;
+  --night: #00293b;
+  --body: #2c4350;
+  --muted: #5b6b73;
+  --line: #ebe9e4;
+  --paper: #ffffff;
+  --sand: #f4f3ef;
+  --sand-deep: #ebe9e3;
+  --brand: #10b981;
+  --leaf: #059669;
+  --leaf-deep: #047857;
+  --leaf-soft: #e7f8f1;
+  --sun: #ec9a29;
+  --sun-soft: #fdf1df;
+  --navy-soft: #e6edf1;
+  --gold: #b45309;
+  --gold-deep: #92400e;
+  --gold-soft: #fdf1df;
+  --plus: #e9b949;
+  --plus-deep: #8a6410;
+  --plus-soft: #fbf3dc;
+  --bronze: #9a4b22;
+  --bronze-soft: #f8e9df;
+  --silver: #4b5563;
+  --silver-soft: #eceff3;
+  --alert: #c2410c;
+  --alert-soft: #fff1e8;
+  --cite: #dc2626;
+  --cite-deep: #b91c1c;
+  --cite-soft: #fef2f2;
+  --bnat: #6d4bd1;
+  --bnat-soft: #efebfb;
+  --shadow-card: 0 1px 2px rgba(0, 41, 59, 0.06), 0 8px 24px rgba(0, 41, 59, 0.08);
+  --shadow-switch: 0 2px 10px rgba(0, 41, 59, 0.1);
+  --shadow-dock: 0 2px 6px rgba(0, 41, 59, 0.08), 0 16px 40px rgba(0, 41, 59, 0.18);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-input: 12px;
+  --radius-tile: 16px;
+  --radius-card: 20px;
+  --radius-sheet: 24px;
+  --radius-pill: 9999px;
+  --content-max: 1152px;
+  --dock-max: 448px;
+  --tap-target: 44px;
+  --font-sans: "Satoshi", "KO Sans", system-ui, -apple-system, sans-serif;
+  --font-arabic: "KO Sans", "Satoshi", system-ui, sans-serif;
+}
+.page-title { font-family: var(--font-sans); font-size: 30px; line-height: 36px; font-weight: 700; letter-spacing: -0.025em; }
+.section-title { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.025em; }
+.subsection { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 700; }
+.card-title { font-family: var(--font-sans); font-size: 15px; line-height: 21px; font-weight: 700; }
+.body-lg { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.button { font-family: var(--font-sans); font-size: 13px; line-height: 16px; font-weight: 700; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }
+.micro { font-family: var(--font-sans); font-size: 11px; line-height: 14px; font-weight: 600; }
+.pitch-title { font-family: var(--font-sans); font-size: 72px; line-height: 76px; font-weight: 700; letter-spacing: -0.03em; }
+.pitch-heading { font-family: var(--font-sans); font-size: 44px; line-height: 52px; font-weight: 700; letter-spacing: -0.025em; }
+.pitch-lead { font-family: var(--font-sans); font-size: 26px; line-height: 38px; font-weight: 500; }
+.pitch-body { font-family: var(--font-sans); font-size: 22px; line-height: 32px; font-weight: 400; }
+.pitch-number { font-family: var(--font-sans); font-size: 120px; line-height: 120px; font-weight: 700; letter-spacing: -0.04em; }
+.ar-title { font-family: var(--font-arabic); font-size: 30px; line-height: 51px; font-weight: 700; }
+.ar-body { font-family: var(--font-arabic); font-size: 16px; line-height: 27px; font-weight: 400; }
