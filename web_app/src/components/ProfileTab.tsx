@@ -282,7 +282,7 @@ export function ProfileTab() {
         <Group icon={UtensilsCrossed} title="Les Paniers">
           <Toggle
             label="Panier solidaire par défaut"
-            hint="Ton panier est offert par un sponsor, même code au comptoir"
+            hint="Un sponsor paie ton panier, même code au comptoir"
             on={settings.solidarityDefault}
             onChange={() => flip("solidarityDefault")}
           />

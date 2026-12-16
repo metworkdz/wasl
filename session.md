@@ -16,7 +16,7 @@ Running log of every change Claude Code makes to this project. **Read this first
 
 ### Where we stopped (2026-12-16)
 - Last finished work: the "UI/UX Improvements" spec (see the top log entry). Everything passes `tsc` and `build` and was checked in the browser on desktop and mobile.
-- **Waiting on the user:** integration plan approved on 2026-12-16 (artifact https://claude.ai/artifact/X4Sjb1Cvy4zcxmLF8SyNoy, all recommendations A to F); all 6 phases done. Site is live at https://wasl-virid.vercel.app (CLI deploy); GitHub auto-deploy still needs the Vercel GitHub app access + Root Directory `web_app` (see log). Claude must not `git push` / `vercel deploy` without the user's explicit go. Also: should food baskets become free too? The spec says rides are the only paid service; baskets still show the bakery's reduced price. Not changed until the user answers.
+- **Waiting on the user:** integration plan approved on 2026-12-16 (artifact https://claude.ai/artifact/X4Sjb1Cvy4zcxmLF8SyNoy, all recommendations A to F); all 6 phases done. Site is live at https://wasl-virid.vercel.app (CLI deploy); GitHub auto-deploy still needs the Vercel GitHub app access + Root Directory `web_app` (see log). Claude must not `git push` / `vercel deploy` without the user's explicit go. 
 - Next candidates: the open items below.
 
 ---
@@ -33,7 +33,7 @@ Running log of every change Claude Code makes to this project. **Read this first
 - **Fonts:** Satoshi variable (Latin, 300–900 + italic) and KO Sans (Arabic only, via `unicode-range`), self-hosted in `web_app/public/fonts`. Don't convert or subset Satoshi (license).
 - **Demo accounts:** Amira (level 2, can book stays, **Wasl Plus member**, pass `WPLUS-AMIRA-7F3K`), Yacine (level 1, blocked, not Plus), Direction de la résidence (admin view). Switch from the people icon in the header (demo-only menu).
 - **Navigation:** 5 tabs in the bottom menu: Accueil, Séjours, Trajets, Paniers, Marketplace (student resale). Top right: coins chip → Coins page, Messages button, profile avatar. Profil → name card → `progress` page (level, points, badges). Profil / Marketplace → `plus` page.
-- **Pricing rule:** stays are **100 % free** (no price anywhere). Rides are the only service with a price. Baskets still have their bakery price (to confirm with the user). Wasl Plus is 1 900 DA/month; subscribing is a **demo toggle**, no payment is taken.
+- **Pricing rule:** stays are **100 % free** (no price anywhere). Rides and food baskets have a price. **Baskets are NOT free** (decided 2026-12-16): the student pays the reduced bakery price at pickup. The only exception is the sponsor-funded solidarity basket (Profil toggle / Paniers page), which a partner pays: the screens say "Payé par un partenaire", never "Gratuit", and the ticket is identical for everyone. Wasl Plus is 1 900 DA/month; subscribing is a **demo toggle**, no payment is taken.
 
 ### Key files (web_app/src)
 | File | Role |
@@ -86,12 +86,21 @@ Running log of every change Claude Code makes to this project. **Read this first
 - Pre-warm `llm_cache.json` in French and Darija (when the backend is online, the coach and admin summary still come from this static cache, not the live numbers)
 - No persistence: a page refresh resets the demo (option: Zustand `persist`)
 - Confirm the KO Sans license allows web embedding (no license file in the zip)
-- Ask the user: should baskets become free too? (spec says rides are the only paid service)
+- (Closed 2026-12-16: baskets are not free, see the pricing rule above.)
 - Wasl Plus has no real payment or backend check; `verifyPlusPass` runs in the browser for the demo
 
 ---
 
 ## Log
+
+### 2026-12-16 — Phase 1 (round 2): baskets are not free
+- Decision: food baskets are paid (reduced bakery price at pickup). Pricing rule in "Current state" rewritten; the open question is closed. Work is on branch `update-2` (not pushed): a push to `main` deploys production.
+- `cards.tsx`: a basket with price 0 (solidarity mode) now shows "Payé par un partenaire" instead of "Gratuit". `WaslBoxTab.tsx`: the solidarity switch says "Un partenaire paie ton panier" instead of "Tes paniers sont gratuits". `ProfileTab.tsx`: hint now "Un sponsor paie ton panier, même code au comptoir".
+- Checked the app for other free-basket wording: none. Packs still list "1 panier anti-gaspi offert" (a partner gift inside a coin-paid pack), left as is.
+
+### 2026-12-16 — Plan published for the next round (no code changed)
+- User asked for: baskets are not free (answer to the open pricing question), left/right swiping between pages like the first artifact (scroll-snap strip), white W on the green icon (favicon + app icons too, other text stays navy), then a Wasl design system for the pitch.
+- Plan artifact (private): https://claude.ai/artifact/BWuEX5DktVerLYZRruMFA5 . Phases: 1 baskets rule, 2 white W (`wasl-icon.svg`, `wasl-logo.svg` path 20, `Brand.tsx` `WaslMark`, PNG icons, cache fix for `/brand`), 3 swipe strip for the 5 dock pages, 4 design system (page + `design-system/` folder), 5 tests + release (branch + Vercel preview, since a push to `main` now deploys production). Waiting for the user's approval and decisions A to F.
 
 ### 2026-12-16 — Deployed to Vercel from the CLI (user asked Claude to do it)
 - The user pushed the repo to GitHub (private `wasl`, commit "Wasl: students super app") but Vercel's import list did not show it (the Vercel GitHub app was not granted that repo). Claude used the already logged-in Vercel CLI instead: `vercel link --yes --project wasl` in `web_app/` (created the project `wasl`) and `vercel deploy --prod --yes`.

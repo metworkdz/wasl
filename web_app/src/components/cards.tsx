@@ -141,7 +141,7 @@ export function BoxCard({ box, action }: { box: WaslBoxDrop; action?: React.Reac
       <p className="mt-0.5 text-sm text-muted">Retrait {box.pickupWindow.replace("–", "à")}</p>
       <div className="mt-1.5 flex items-center justify-between gap-2">
         <p className="text-sm">
-          <span className="font-bold text-ink">{formatDa(box.ecoPriceDa)}</span>
+          <span className="font-bold text-ink">{box.ecoPriceDa === 0 ? "Payé par un partenaire" : formatDa(box.ecoPriceDa)}</span>
           <span className="ml-1.5 text-muted line-through">{box.retailDa} DA</span>
         </p>
         {action}

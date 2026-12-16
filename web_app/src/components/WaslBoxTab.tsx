@@ -129,7 +129,7 @@ export function WaslBoxTab() {
           >
             <span>
               <span className="block text-[15px] font-bold text-ink">J’en bénéficie</span>
-              <span className="block text-sm text-muted">{solidarity ? "Tes paniers sont gratuits" : "Tu paies le prix réduit"}</span>
+              <span className="block text-sm text-muted">{solidarity ? "Un partenaire paie ton panier" : "Tu paies le prix réduit"}</span>
             </span>
             <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${solidarity ? "bg-leaf" : "bg-sand-deep"}`}>
               <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${solidarity ? "left-[22px]" : "left-0.5"}`} />
