@@ -101,6 +101,10 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Pushed and deployed (on the user's explicit go)
+- Pushed local `main` to `origin/main` (`f51a5fa..a541c86`): Phase 0 (Plus 1 500 DA, marketplace quota, no family hosts, pull to refresh, splash), Phase 1 (Go: propose a ride, shared taxi), Phase 2 (Emplois & stages), bus reservation removed, deck log. No branches to merge: `update-2` and `trajets-bus-live` have nothing that `main` lacks.
+- Site: Vercel project `wasl` auto-deployed production from the push (Ready). API: `npx vercel deploy --prod` in `ml_engine/` (project `wasl-api`, aliased https://wasl-api-nine.vercel.app), which carries the seed change and the removed Réservili / Bus ETU wording.
+
 ### 2026-12-16 — Bus reservation (Réservili) removed from Wasl Go
 - Requested by the user. `Bus & tram` is now only the trip planner (départ/arrivée, journeys with duration, price and correspondances, line map). Removed the "Réservili · Bus ETU" seat-booking block from `components/BusView.tsx`, and `etuBusReservations` / `reserveEtuBus` (state, action, persistence) from `store/useWaslStore.ts`. Old saved demo data with that key is simply ignored.
 - Removed the word "Réservili" from the budget coach fallback texts (`web_app/src/lib/api.ts`) and from `ml_engine/main.py` (text only; **the API on Vercel needs a redeploy to show it**, together with the earlier seed change). "Bus ETU 0 DA (pass ONOU)" is still mentioned as budget advice; say if that should go too.
