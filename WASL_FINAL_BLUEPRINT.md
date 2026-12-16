@@ -88,7 +88,7 @@ flowchart TB
 
 ## 4. The Unifying Loop (Dual-Currency Trust & Rewards)
 
-**Strict Separation Rule:** Safety reputation (**Trust Shield XP**) and spendable perks (**WASL Coins**) never share the same balance. Full economic study: **[06_TOKENOMICS_REWARDS_MARKETPLACE.md](file:///c:/Users/DELL/Documents/hackthone/fiches/06_TOKENOMICS_REWARDS_MARKETPLACE.md)**.
+**Strict Separation Rule:** Safety reputation (**Trust Shield XP**) and spendable perks (**WASL Coins**) never share the same balance. Full economic study: **[06_TOKENOMICS_REWARDS_MARKETPLACE.md](fiches/06_TOKENOMICS_REWARDS_MARKETPLACE.md)**.
 
 ```mermaid
 flowchart LR

@@ -2,7 +2,9 @@
 
 > **Your campus, connected.** *A platform connecting students to the services, people, and opportunities they need in everyday university life — short, memorable, easy to pronounce in Arabic and English, and built to grow beyond Oran and USTO-MB across Algeria.*
 
-> **START HERE — Locked Final Blueprint:** Read **[WASL_FINAL_BLUEPRINT.md](file:///c:/Users/DELL/Documents/hackthone/WASL_FINAL_BLUEPRINT.md)** for the lean, final **BOOTCAMP 1.0 • CAMPUS REBOOT_** specification (**Zero 3D • 3 Main Tabs: Move, Eat, استضافة/Host • 2 Smart Layers: `Bourse Saver` & `صوت الإقامة` • 3-Piece Lean AI**).
+> **START HERE — Locked Final Blueprint:** Read **[WASL_FINAL_BLUEPRINT.md](WASL_FINAL_BLUEPRINT.md)** for the lean, final **BOOTCAMP 1.0 • CAMPUS REBOOT_** specification (**Zero 3D • 3 Main Tabs: Move, Eat, استضافة/Host • 2 Smart Layers: `Bourse Saver` & `صوت الإقامة` • 3-Piece Lean AI**).
+
+> **Live demo:** https://wasl.metwork.dz (mobile-first; also works on desktop). Use the account switcher in the header to try the four demo accounts: **Amira** (Wasl Plus student), **Yacine** (free student), **Atlas Numérique** (employer: publishes jobs and sees applicants) and **Direction de la résidence** (admin view). All data in the prototype is example data; nothing is stored on a server.
 
 > **Run or deploy the web app:** see [web_app/README.md](web_app/README.md).
 
@@ -22,7 +24,7 @@
   3. **Live & Pass It On (`Souk El-Cité` & `Verified Buffer Stays`):** Same-pavilion Senior → Freshman dorm handoffs (`0 DA` delivery) and Trust-Tier-2-gated legal private short stays (`2–14 days`) with a parent-shareable **Verified Safety Dossier**.
   4. **Speak Together (`صوت الإقامة`):** Quorum-verified (`>= 3` nearby peers) civic alerts for transport, catering, and dorm maintenance feeding a read-only **Mass-Flow Admin View**.
 - **Sovereign Two-Tier AI Engine:** 5 local ML/math models (`<15 ms`, `0 DA` API cost, 100% sovereign under Law 18-07/25-11) + 2 zero-PII SHA-256 cached LLM advisors (`<20 DA` total hackathon budget).
-- **B2B-First Monetization:** **0 DA** student subscription fee — funded by corporate *Pack Stagiaire* B2B sponsorships (65%), perimeter merchant waste recovery (20%), and verified stay clearing fees (15%).
+- **Revenue model (updated):** Wasl is free for students, with optional **Wasl Plus at 1 500 DA/month** (unlimited marketplace listings, featured ads, partner perks). **0 % fee** on student-to-student sales. Other sources: sponsors and merchants, employers publishing jobs and internships, partner commissions, and an annual licence for universities (prices not yet fixed, except Plus). The original B2B-first split below is kept in the fiches for reference.
 
 ---
 
@@ -30,12 +32,12 @@
 
 | Fiche | Title | Primary Audience | What It Covers |
 | :--- | :--- | :--- | :--- |
-| **01** | [Idea, Problématique & Pillars](file:///c:/Users/DELL/Documents/hackthone/fiches/01_IDEA_PROBLEMATIQUE_PILLARS.md) | Founder, Product, Pitch Deck | Economic ground truth in Oran, why zero-3D wins, the 4 student-connection pillars, and the Dual-Currency Economy (`Trust Shield XP` vs. `Campus Coins`). |
-| **02** | [Algerian Laws & Compliance](file:///c:/Users/DELL/Documents/hackthone/fiches/02_ALGERIAN_LAWS_COMPLIANCE.md) | Legal Defense, Jury Q&A, Ops | Exact legal guardrails enforced in code for Law 01-13 (transport), Civil Code Art. 467–507 & 7% IRG (housing), Law 18-07/25-11 (privacy), Law 18-05 (e-commerce), and Day-1 ONOU bypass. |
-| **03** | [System Architecture & Functions](file:///c:/Users/DELL/Documents/hackthone/fiches/03_SYSTEM_ARCHITECTURE_FUNCTIONS.md) | Aymen, Full-Stack & Frontend Devs | Clean 5-tab + 2D Map UX, offline-first tech stack, complete frontend & backend function specs (`P0`/`P1`), `oran_seed.json` contract, and 20–24h team split. |
-| **04** | [7-Model AI Architecture Guide](file:///c:/Users/DELL/Documents/hackthone/fiches/04_AI_ARCHITECTURE_GUIDE.md) | AI / ML Engineer, Technical Jury | System 1 (`<15 ms` local ML) vs. System 2 (zero-PII cached LLM), exact math/formulas for Models 1–7, and `generate_oran_data.py` behavioral curves. |
-| **05** | [Scale, Business Model & Demo Script](file:///c:/Users/DELL/Documents/hackthone/fiches/05_SCALE_BUSINESS_MODEL.md) | Finance, Business Strategist, Pitch | Solving the "broke student" trap, Oran unit economics, 3-phase national expansion (`Oran → Top 6 Poles → 1.8M Students`), and the 3-minute stage demo script. |
-| **06** | [Tokenomics & Rewards Marketplace](file:///c:/Users/DELL/Documents/hackthone/fiches/06_TOKENOMICS_REWARDS_MARKETPLACE.md) | Economy, Sponsors, Full-Stack | Anti-inflation `Trust XP` vs. `WASL Coins` (`60/day • 250/wk` caps), `2.5x` driver/host boost, 3-track challenges, and the 4-tier `سوق المكافآت` (`0 DA` cash burn). |
+| **01** | [Idea, Problématique & Pillars](fiches/01_IDEA_PROBLEMATIQUE_PILLARS.md) | Founder, Product, Pitch Deck | Economic ground truth in Oran, why zero-3D wins, the 4 student-connection pillars, and the Dual-Currency Economy (`Trust Shield XP` vs. `Campus Coins`). |
+| **02** | [Algerian Laws & Compliance](fiches/02_ALGERIAN_LAWS_COMPLIANCE.md) | Legal Defense, Jury Q&A, Ops | Exact legal guardrails enforced in code for Law 01-13 (transport), Civil Code Art. 467–507 & 7% IRG (housing), Law 18-07/25-11 (privacy), Law 18-05 (e-commerce), and Day-1 ONOU bypass. |
+| **03** | [System Architecture & Functions](fiches/03_SYSTEM_ARCHITECTURE_FUNCTIONS.md) | Aymen, Full-Stack & Frontend Devs | Clean 5-tab + 2D Map UX, offline-first tech stack, complete frontend & backend function specs (`P0`/`P1`), `oran_seed.json` contract, and 20–24h team split. |
+| **04** | [7-Model AI Architecture Guide](fiches/04_AI_ARCHITECTURE_GUIDE.md) | AI / ML Engineer, Technical Jury | System 1 (`<15 ms` local ML) vs. System 2 (zero-PII cached LLM), exact math/formulas for Models 1–7, and `generate_oran_data.py` behavioral curves. |
+| **05** | [Scale, Business Model & Demo Script](fiches/05_SCALE_BUSINESS_MODEL.md) | Finance, Business Strategist, Pitch | Solving the "broke student" trap, Oran unit economics, 3-phase national expansion (`Oran → Top 6 Poles → 1.8M Students`), and the 3-minute stage demo script. |
+| **06** | [Tokenomics & Rewards Marketplace](fiches/06_TOKENOMICS_REWARDS_MARKETPLACE.md) | Economy, Sponsors, Full-Stack | Anti-inflation `Trust XP` vs. `WASL Coins` (`60/day • 250/wk` caps), `2.5x` driver/host boost, 3-track challenges, and the 4-tier `سوق المكافآت` (`0 DA` cash burn). |
 
 ---
 

@@ -157,10 +157,13 @@ function JobCard({ job, onOpen }: { job: JobOffer; onOpen: () => void }) {
   );
 }
 
+// Stable reference: a fresh [] in a store selector makes React loop forever.
+const NO_SAVED_JOBS: string[] = [];
+
 function StudentJobs() {
   const jobs = useWaslStore((s) => s.jobs);
   const query = useWaslStore((s) => s.query);
-  const saved = useWaslStore((s) => s.savedJobsByPersona[s.activePersonaId] ?? []);
+  const saved = useWaslStore((s) => s.savedJobsByPersona[s.activePersonaId] ?? NO_SAVED_JOBS);
   const [filter, setFilter] = useState<JobKind | "all" | "saved">("all");
   const [openId, setOpenId] = useState<string | null>(null);
 

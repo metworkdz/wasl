@@ -101,6 +101,13 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Full debug and hackathon-readiness check
+- **Bug fixed (production crash):** opening Emplois & stages as any student with no saved jobs (e.g. Yacine) blanked the whole app ("getSnapshot should be cached", React #185). Cause: `useWaslStore((s) => s.savedJobsByPersona[id] ?? [])` in `JobsTab.tsx` returned a new array each read. Now uses a stable `NO_SAVED_JOBS` constant. Found by an automated browser audit on https://wasl.metwork.dz; the fix is committed locally and **needs a push to reach production**.
+- Audit (scratchpad `audit.mjs`, headless Chrome, mobile 375 and desktop 1280, 4 personas, every dock tab, Go modes, sheets, quick-access, messages, profile): no JS exceptions after the fix, no horizontal overflow, no unnamed buttons, no missing alt/labels, no broken images, no failed requests on production (dev only shows the local API at 127.0.0.1:8000 being off, which the app tolerates).
+- Functional checks as Yacine: apply to a job works; marketplace free-listing quota (2/month) blocks the 3rd listing with the Plus message.
+- `npx tsc -b` and `npm run build` pass; `npm audit --omit=dev`: 0 vulnerabilities; no secrets in tracked files; env files not tracked; production serves manifest, robots, OG image, fonts, CSP and HSTS headers; API reachable through `/api` (422/405 on empty probes = alive).
+- Docs: `README.md` and `WASL_FINAL_BLUEPRINT.md` had links to a local Windows path (`file:///c:/Users/DELL/...`, broken on GitHub, leaked a local username) → now relative links. README "0 DA student subscription" line replaced by the current revenue model (Plus 1 500 DA, 0 % fee, other sources); added a "Live demo" block with the four demo accounts. `web_app/index.html` OG/Twitter image URL made absolute (https://wasl.metwork.dz/og-image.png) so link previews work.
+
 ### 2026-12-16 — Pushed and deployed (on the user's explicit go)
 - Pushed local `main` to `origin/main` (`f51a5fa..a541c86`): Phase 0 (Plus 1 500 DA, marketplace quota, no family hosts, pull to refresh, splash), Phase 1 (Go: propose a ride, shared taxi), Phase 2 (Emplois & stages), bus reservation removed, deck log. No branches to merge: `update-2` and `trajets-bus-live` have nothing that `main` lacks.
 - Site: Vercel project `wasl` auto-deployed production from the push (Ready). API: `npx vercel deploy --prod` in `ml_engine/` (project `wasl-api`, aliased https://wasl-api-nine.vercel.app), which carries the seed change and the removed Réservili / Bus ETU wording.
