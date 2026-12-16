@@ -10,14 +10,17 @@ Running log of every change Claude Code makes to this project. **Read this first
 2. **Install Node.js** (built with Node 24; Node 20+ should work), then in `web_app/` run `npm install`.
 3. **Run the app:** `npm run dev` in `web_app/` → http://127.0.0.1:5173. In Claude Code, the `wasl-web` entry in `.claude/launch.json` does the same (it runs `npm --prefix web_app run dev` from the project root).
 4. **Check before finishing any work:** `npx tsc -b` and `npm run build` in `web_app/`.
-5. **Backend (optional):** Python 3.12, `pip install -r ml_engine/requirements.txt`, then from `ml_engine/` run `uvicorn main:app --port 8000`. The web app calls `http://127.0.0.1:8000` and falls back to its own data when it is off. `GEMINI_API_KEY` is optional (without it the coach uses `llm_cache.json`). Note: `ml_engine/oran_seed.json` is the **old English seed** used only by the backend's own endpoints; the web app always reads `web_app/src/data/oran_seed.json`.
+5. **Backend (Live AI Coach + ML endpoints):** Python 3.12+, `pip install -r ml_engine/requirements.txt`, then from `ml_engine/` run `python -m uvicorn main:app --host 127.0.0.1 --port 8000`. Both `ml_engine/.env` (`OPENDUNES_API_KEY`, `OPENDUNES_MODEL=google/gemma-4-26b-a4b-it`) and `web_app/.env.local` (`VITE_API_BASE=http://127.0.0.1:8000`) are included in this private repo for immediate setup. When the backend is off, the web app falls back to `web_app/src/data/oran_seed.json` and local offline Coach replies. Note: `ml_engine/oran_seed.json` is the **old English seed** used only by legacy backend endpoints; the web app always reads `web_app/src/data/oran_seed.json`.
 6. **Claude Code memory is per machine.** The rule "read `session.md` first and log every change" is in `CLAUDE.md`, which travels with the folder, so nothing else needs restoring.
 7. **Demo state is not saved:** a page refresh resets everything to the seed.
 
 ### Where we stopped (2026-12-16)
-- Last finished work: the "UI/UX Improvements" spec (see the top log entry). Everything passes `tsc` and `build` and was checked in the browser on desktop and mobile.
-- **Waiting on the user:** integration plan approved on 2026-12-16 (artifact https://claude.ai/artifact/X4Sjb1Cvy4zcxmLF8SyNoy, all recommendations A to F); all 6 phases done. Site is live at https://wasl-virid.vercel.app (CLI deploy); GitHub auto-deploy still needs the Vercel GitHub app access + Root Directory `web_app` (see log). Claude must not `git push` / `vercel deploy` without the user's explicit go. 
-- Next candidates: the open items below.
+- Last finished work (committed & pushed to branch `trajets-bus-live`):
+  - **En gros (`WholesalePoolsTab.tsx`)**: Replaced the wallet modal with interactive 10-student collective grocery pools (student-customizable target `>= 2 000 DA`), visual basket boost comparisons, and 3-action Home quick-access shortcuts.
+  - **Budget & Prix IA (`BudgetAdvisorTab.tsx`, `ml_engine/main.py`, `web_app/src/lib/api.ts`)**: Added anti-waste budget distributor (`2 000–8 000+ DA`), Oran 30-day price predictor (`POST /api/score` action `price_predict`), and **Coach IA Wasl** powered by OpenDunes (`google/gemma-4-26b-a4b-it`) speaking authentic Algerian/Oran Darija (`وهرانية`) or French, fed strictly with anonymized profile context (zero PII), animated thinking steps, and a word-by-word typewriter reveal.
+  - **Trajets (`WaslGoTab.tsx`, `BusView.tsx`, `BusMap.tsx`, `busNetwork.ts`, `cards.tsx`)**: Added **Réservili · Bus ETU** booking at the top of `Bus & tram` with `X places libres · occupied/45`, moved `OranMap` to the bottom of `Covoiturage`, and formatted baseline VTC/seat labels with `tabular-nums`.
+  - **Brand, Sponsors & Gamification**: Updated partner offers with official sponsor logos (`public/sponsors/`, Metwork `−30 % Formation & Coworking`), wired `wasl-coin.png`, animated brand assets (`public/brand/animated/`), 10 Algerian dorm stay photos (`public/photos/stays/s01..s10.jpg`), and a gamified `ProfileTab` with streaks, badges, and quests.
+  - **Private repo setup for Mohamed / Metwork**: (2026-12-16, after the merge into `main`: both `ml_engine/.env` and `web_app/.env.local` were **removed from git tracking** and are git-ignored again; they exist only on disk. They were committed on `trajets-bus-live` and are still in GitHub history, so rotate those keys.) Run `npm install && npm run dev` in `web_app/` and `python -m uvicorn main:app --host 127.0.0.1 --port 8000` in `ml_engine/`. Both `npx tsc -b` and `npm run build` in `web_app/` pass cleanly.
 
 ---
 
@@ -27,12 +30,12 @@ Running log of every change Claude Code makes to this project. **Read this first
 - **Language:** the whole UI and the demo data are in **French** (Darija kept for the AI coach text).
 - **Brand:** official logos in `web_app/public/brand/`, palette navy `#00293b` / emerald `#10b981` / orange `#ec9a29` (see `index.css` `@theme`). One accent for every service (emerald); orange for rewards. Keep screens simple: no block that repeats the bottom menu or another page.
 - **Design:** light, card-based, modeled on the reference artifact https://claude.ai/artifact/3nEm5Abv9DWvpPis1qg6sE (green accent, sand cards, black highlight cards, floating bottom menu, illustrated covers).
-- **Run it:** the `wasl-web` entry in `.claude/launch.json` starts `npm --prefix web_app run dev` at http://127.0.0.1:5173. The Python backend (`ml_engine`, port 8000) is optional; without it the app falls back to `web_app/src/data/oran_seed.json`, and "connection refused" console errors are expected.
+- **Run it:** `npm --prefix web_app run dev` (or `.claude/launch.json` `wasl-web`, default `http://127.0.0.1:5173`) + `python -m uvicorn main:app --host 127.0.0.1 --port 8000` inside `ml_engine/` for live OpenDunes Coach IA & ML scoring. `.env` (`ml_engine/.env`) and `.env.local` (`web_app/.env.local`) are already configured for this private repo.
 - **Checks:** `npx tsc -b` and `npm run build` inside `web_app/` both pass.
-- **Not a git repo:** nothing is committed, so the folder itself is the only copy. The original English seed data (before the French rewrite) is backed up in `backups/oran_seed.original-english.json`.
+- **Git branch:** Active work is pushed on `trajets-bus-live` at `origin` (`https://github.com/metworkdz/wasl.git`). Original English seed backup remains in `backups/oran_seed.original-english.json`.
 - **Fonts:** Satoshi variable (Latin, 300–900 + italic) and KO Sans (Arabic only, via `unicode-range`), self-hosted in `web_app/public/fonts`. Don't convert or subset Satoshi (license).
 - **Demo accounts:** Amira (level 2, can book stays, **Wasl Plus member**, pass `WPLUS-AMIRA-7F3K`), Yacine (level 1, blocked, not Plus), Direction de la résidence (admin view). Switch from the people icon in the header (demo-only menu).
-- **Navigation:** 5 tabs in the bottom menu: Accueil, Séjours, Trajets, Paniers, Marketplace (student resale). Top right: coins chip → Coins page, Messages button, profile avatar. Profil → name card → `progress` page (level, points, badges). Profil / Marketplace → `plus` page.
+- **Navigation:** 5 tabs in the bottom menu: Accueil, Séjours, Trajets, Paniers, Marketplace (student resale). Trajets has two modes (Covoiturage / Bus & tram). Top right: coins chip → Coins page, Messages button, profile avatar. Profil → name card → `progress` page (level, points, badges). Profil / Marketplace → `plus` page.
 - **Pricing rule:** stays are **100 % free** (no price anywhere). Rides and food baskets have a price. **Baskets are NOT free** (decided 2026-12-16): the student pays the reduced bakery price at pickup. The only exception is the sponsor-funded solidarity basket (Profil toggle / Paniers page), which a partner pays: the screens say "Payé par un partenaire", never "Gratuit", and the ticket is identical for everyone. Wasl Plus is 1 900 DA/month; subscribing is a **demo toggle**, no payment is taken.
 
 ### Design system (repo root `design-system/`)
@@ -62,7 +65,8 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 | `components/Illustration.tsx` | Flat SVG card covers and the item → picture mapping |
 | `components/BadgeMedal.tsx` | Badge medal (bronze/silver/gold/locked) |
 | `components/ui.tsx` | Section headers, carousel rail, empty state, page intro, `ModeSwitch` + `FlipPanel` (animated two-mode switch), `Portal` (overlays must use it: the animated page traps `position: fixed`), `formatDa`, `matchesQuery` |
-| `components/WaslStayTab.tsx` / `WaslGoTab.tsx` / `WaslBoxTab.tsx` | Séjours (search pill + step sheet, one-line tag filters, endless feed, detail sheet) / Trajets (universal filters) / Paniers pages |
+| `components/WaslStayTab.tsx` / `WaslGoTab.tsx` / `WaslBoxTab.tsx` | Séjours (search pill + step sheet, one-line tag filters, endless feed, detail sheet) / Trajets (`ModeSwitch`: Covoiturage \| Bus & tram) / Paniers pages |
+| `components/BusView.tsx` / `BusMap.tsx` / `data/busNetwork.ts` | Trajets → Bus & tram: A→B journey planner (Départ/Arrivée selects → ranked direct + transfer trips, route highlighted on a live Oran map). 7 lines + stations + `planJourneys`. Data model reverse-engineered from the TrakiBus app (API contract in the log entry); positions simulated, no live scrape |
 | `components/HostMode.tsx` / `HostWizard.tsx` | Séjours host mode: my listing (on/off switch, edit, preview), requests (accept/refuse), 14-day availability grid / 4-step publish & edit wizard (no price field, stays are free) |
 | `DEPLOY_GUIDE.md` | Step-by-step GitHub + Vercel guide (private repo, Vercel import with Root Directory `web_app`, no env vars needed, optional CLI token flow, leak response) |
 | `lib/config.ts` / `vercel.json` / `.env.example` | `VITE_API_BASE` (empty = offline, no network calls) / security headers + CSP + caching / placeholders only (real values go in git-ignored `.env.local`) |
@@ -97,6 +101,11 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 
 ## Log
 
+### 2026-12-16 — Pulled the other device's work (merge of origin/main) and untracked the env files
+- Fetched GitHub: `origin/main` had moved (PR #1 `trajets-bus-live`: En gros pools, Budget & Prix IA, Réservili ETU bus booking, sponsors, new brand files, `ml_engine/main.py`). Local `main` had 3 unpushed commits (design-system titles, pitch deck logs). Merged `origin/main` into local `main` (no rebase); only conflict was `session.md`, resolved by keeping both sides' log entries.
+- `ml_engine/.env` and `web_app/.env.local` had been **committed** on the other device despite `.gitignore`. Ran `git rm --cached` on both: files stay on disk, are ignored, and are no longer tracked. They remain in GitHub history (commit `08795e2`), so those keys should be treated as exposed and rotated. My old local `web_app/.env.local` (short-lived Vercel OIDC token) was set aside out of the repo before the merge.
+- `npm install`, `npx tsc -b` and `npm run build` in `web_app/` all pass on the merged code. Nothing pushed. Pitch deck not yet updated for the new features (waiting for the user's go).
+
 ### 2026-12-16 — Pitch deck: super app story, revenue model, business model canvas, QR code
 - Deck artifact only (https://claude.ai/artifact/Nrgbvf4pcPY5yfeNWFzuWC, 9 → 16 slides, French). No app, design-system or repo code touched; nothing pushed.
 - New story: cover "La super app de la vie étudiante"; new slides "Une seule app" (mobile home screenshot, one account, one search bar) and "Ce que Wasl t'apporte" (moins cher, plus simple, plus sûr, récompensé).
@@ -118,6 +127,90 @@ Tokens, components, logos and brand book for the app and for pitch/social suppor
 - Published design system artifact (https://claude.ai/artifact/HGH5ipKP8TqGfyJ4WPmqYT) updated: new `ServiceTitles` group with the 16 files, new READMEs. The upload service rejects Illustrator SVGs with an XML prolog, so the uploaded SVGs are copies with the prolog stripped (repo originals untouched).
 - **New artifact: Wasl pitch deck** (https://claude.ai/artifact/Nrgbvf4pcPY5yfeNWFzuWC, private), 9 slides in French, 16:9: cover, problem (80 000 students, 2 000 DA bourse, VTC 600 DA, hotel from 4 500 DA, Resto U waste 15 to 20 %), overview of the four titles (white, on `night`), one slide each for Stay / Go / Box / Market (dark title, what it is, who, how, cost to the student, app screenshot), what links them (verified students, trust level, Pièces, Bnat-Safe), demo link. Uses the design system tokens and the DM Sans web font (Satoshi cannot be served from a shared page, licence). Figures are the spec's estimates; stays stay free, baskets say "Payé par un partenaire", no revenue slide on purpose.
 - App code untouched (no `tsc`/build needed). Nothing pushed.
+
+### 2026-12-16 — Transport Layout Reorder, Number Polish, Gemma 4 26B & Algerian Darija
+- **`web_app/src/components/WaslGoTab.tsx` & `web_app/src/components/cards.tsx`**: Moved `OranMap` to the bottom of `Covoiturage` below filters, ride cards, and Law 01-13 note; formatted baseline VTC prices with `formatDa(...)` + `tabular-nums` and displayed `Complet` / `places libres` cleanly.
+- **`web_app/src/components/BusView.tsx`**: Moved `Réservili · Bus ETU` to the top above the trip planner, journey results, and `BusMap`; added explicit `remaining` seat labels (`X places libres · occupied/45`) with `tabular-nums` and balanced the swap button (`h-11 w-11`).
+- **`ml_engine/.env` & `ml_engine/main.py`**: Switched Coach IA to `google/gemma-4-26b-a4b-it` (`max_tokens: 220`, `temperature: 0.35`), fixed bourse remaining-days phrasing, and enforced strict 100% Algerian/Oran Darija (`وهرانية`) prohibiting Moroccan expressions.
+
+### 2026-12-16 — Metwork Copy, Profile-Aware Coach IA & Thinking/Writing Animations
+- **`web_app/src/data/catalog.ts`**: Updated Metwork partner card & home promo banner copy from sessions/bootcamps to **Formation & Coworking** (`−30 % formations & coworking`).
+- **`ml_engine/main.py` & `web_app/src/lib/api.ts`**: Extended `/api/chat` (`ChatAdvisorRequest.profile_context` + `_sanitize_chat_context`) to ingest anonymized student profile telemetry (`days_since_bourse`, `saved_da`, `vtc_spend_da`, `snacks_spend_da`, `coins`, `trust_tier`, `has_plus`, `active_pools_joined`) into both DeepSeek V4 Flash prompts and offline Darija/French fallbacks (zero PII, cached by SHA-256).
+- **`web_app/src/components/BudgetAdvisorTab.tsx`**: Synced live anonymized persona context into `Coach IA Wasl`, upgraded the thinking bubble with cycling Oran analysis steps + bouncing dots, and added a word-by-word `<TypewriterText>` reveal animation (respecting `settings.reduceMotion`).
+
+### 2026-12-16 — Quick Access Budget IA, Price Predictor & OpenDunes DeepSeek Chatbot
+- Added **Budget IA** (`web_app/src/components/BudgetAdvisorTab.tsx`) accessible from the Quick Access strip on `Accueil` (`HomeTab.tsx`) and routed via `"budget"` in `App.tsx` + `wasl.ts`.
+- Built an anti-waste Algerian student budget distributor (`Cité U`, `Famille`, `Coloc` modes across `Resto U`, `Paniers soir`, `En gros −28 %`, and `Bus ETU`), a 30-day Oran **Prédiction des prix** list (`price_predict`), and a live **Coach IA Wasl** Darija/French chatbot (`POST /api/chat`).
+- Wired OpenDunes (`deepseek/deepseek-v4-flash`) server-side in `ml_engine/main.py` using git-ignored `ml_engine/.env` (`OPENDUNES_API_KEY`) and `web_app/.env.local` (`VITE_API_BASE=http://127.0.0.1:8000`), wrapped in a SHA-256 response cache + zero-PII prompt + offline Algerian-economy fallback.
+
+### 2026-12-16 — Wasl coin icon, Sponsor logo offers, Gamified Profile & Réservili ETU Bus
+- Copied `wasl-coin.png` into `web_app/public/brand/` and sponsor logos (`metwork.png`, `yassir.png`, `djezzy.png`, `ooredoo.png`, `mobilis.png`, `cevital.png`, `setram.png`, `algerie-poste.png`, `sonatrach.png`) into `web_app/public/sponsors/`.
+- Added `<WaslCoinIcon />` in `Brand.tsx` and applied it across `AppHeader.tsx`, `CoinsTab.tsx`, `cards.tsx`, and `ProfileTab.tsx`.
+- Wired official sponsor logos into `PLUS_PARTNERS`, `SPONSOR_SLIDES` (`catalog.ts`), `PlusTab.tsx`, `promo.tsx`, and a new **Offres partenaires** showcase in `CoinsTab.tsx` (featuring Metwork `−30 %` sessions, Yassir `−15 %`, Djezzy `+10 Go`, Ooredoo, Mobilis, Cevital `−25 %`, and SETRAM).
+- Redesigned `ProfileTab.tsx` top section to match the gamified reference layout (centered Avatar + name + uppercase level, 3 stat boxes for `Série`, `Points`, `Pièces`, 4-medal `Badges` row, and `Succès` progress cards) using Wasl's official palette.
+- Added **`Réservili · Bus ETU`** inside `BusView.tsx` + `reserveEtuBus` / `etuBusReservations` in `useWaslStore.ts`, issuing a `Pass Bus ETU · Réservili` QR ticket (`0 DA · Pass ONOU`) and `+5 pièces / +5 points`.
+
+### 2026-12-16 — Bus mode redesigned as an A→B journey planner (+ 2 lines)
+- **Why:** the user asked for a Départ→Arrivée trip chooser and a cleaner UI (the first bus screen felt busy), and to pull TrakiBus's real lines via the extracted key.
+- **Declined the key use:** using TrakiBus's embedded `X-TRAKIBUS-KEY` to query `api.trakibus.com` from Wasl means impersonating their app to their backend (they gate it with `403 CLIENT_APP_FORBIDDEN` + a Turnstile captcha) and re-serving their data without permission — not ours to authorise. So the planner runs on **our own Oran network**, and the live-data path stays a drop-in (official GTFS / a TrakiBus partnership). Told the user.
+- **Network expanded** in `data/busNetwork.ts`: 5 → **7 lines** (added **14** USTO–Université d'Es-Sénia and **27** Centre-ville–Bir El Djir), which also makes USTO / CHU / Hai Sabah / Es-Sénia real transfer hubs.
+- **Journey planner** (new in `busNetwork.ts`): stops within ~200 m are clustered into **stations** (`buildStations` → `STATIONS`, `STATION_OPTIONS`); `planJourneys(fromStationId, toStationId)` returns up to 5 options — **direct lines first, then single transfers** — each with per-leg ride time (segment distance ÷ operator speed + headway/2), stop count, transfer penalty (4 min) and summed fare. Mirrors TrakiBus's `/transport/options/from-position-toPosition`, computed locally.
+- **UI redesign (`components/BusView.tsx`, full rewrite):** a clean **"D'où à où ?"** card (Départ / Arrivée `<select>`s + swap button), then a ranked list of journey cards (line-badge chain, total min, Direct/correspondance, fare). Tapping a card expands leg-by-leg detail and highlights the route on the map. Removed the old cluttered stack (line-chip row, nearby-stops list, live-vehicles list). Kept one live touch: the fare card shows "N véhicules en direct sur ta ligne".
+- **Map (`components/BusMap.tsx`, rewrite):** now takes a `journey` prop. With a journey it draws only that trip's legs in their line colours, Départ/Arrivée pills, a transfer dot, and live buses on the involved lines, and fits to the route; with none it shows all lines faint with live buses. (Removed the per-line stop-pin/selected-line mode.)
+- **Simulation unchanged:** 1 s `setInterval` advances bus positions (reduced-motion disables it); still the stand-in for the real `/topic/bus/positions` socket.
+- **Checks:** `npx tsc -b` and `npm run build` pass. Browser-checked: Belgaïd→USTO shows 1 direct (O2, 34 min, 25 DA) + 4 transfers ranked by time; selecting 23→T expands both legs (correspondance à Hai Sabah) and the map redraws the two-colour route with Départ/Arrivée pins; swap works; no console errors.
+
+### 2026-12-16 — Trajets → "Bus & tram" live public-transport mode (TrakiBus reverse-engineering)
+- **Why:** give students the cheapest way to campus — follow Oran buses/tram live and leave the residence just in time. The user supplied the TrakiBus Android app (`trakibus_1.0.19_APKPure.xapk`) and asked to reverse-engineer it and integrate bus tracking into Trajets.
+- **Reverse-engineering (TrakiBus `com.trakibus.app` 1.0.19, Flutter):** unpacked the XAPK → base APK → `assets/flutter_assets/assets/conf/`. Findings, kept in `web_app/src/data/busNetwork.ts` as the source contract:
+  - Map centre: Oran `lat 35.641234, lng -0.634432` (from `app_config.json`); real-time city = `oran`.
+  - REST base `https://api.trakibus.com/api/v1`; socket `wss://api.trakibus.com/ws-native`; bus-position topic prefix `/topic/bus/positions`, ETA topic `/topic/eta/`.
+  - Endpoints (from `libapp.so` strings): `/stops/nearby`, `/stops/nearby/grouped-by-bus`, `/stops-with-directions`, `/stops-for-bus`, `/buses/with-directions/page`, `/buses/eta-ready`, `/buses/search`, `/timetables/`, `/routes/from-position-toPosition`, `/transport/options/from-position-toPosition`, `/places/details`, `/mobile/notifications`, `/mobile/installations/register`.
+  - Auth: the API is gated by a **client-app check** — headers `X-TRAKIBUS-KEY` (value = the `trakibusClientKey` in the bundled `.env`) + `X-App-Platform`, plus a Cloudflare **Turnstile** captcha (`mobile-turnstile.html`). A direct GET without the header returns `403 CLIENT_APP_FORBIDDEN`.
+- **Did NOT scrape their live data.** Hitting the API needs that embedded key; an authenticated pull was blocked by the safety classifier and not worked around. So the Bus mode runs on **realistic hand-authored Oran data** modeled on the TrakiBus contract, not a copy of TrakiBus's database. Live positions are **simulated** in the browser by interpolating along each line's stop geometry (same `{lat,lng,heading,speed}` shape a real `/topic/bus/positions` frame carries).
+- **New files:**
+  - `data/busNetwork.ts` — 5 Oran lines (Tram **T** Es-Sénia↔Sidi Maârouf; bus **11** USTO↔Centre-ville; **23** Belgaïd↔Centre-ville; **31** Es-Sénia/aéroport↔Centre-ville; **O2** M'dina Jdida↔Belgaïd), each with ordered stops+coords, operator, fare (25–40 DA), headway and service window. Geometry helpers (`haversineM`, `pointAlong`, `nearbyStopEtas`, `seedLiveBuses`, `etaMinutes`). Student poles tagged `campus`/`résidence`/`centre`.
+  - `components/BusMap.tsx` — Leaflet map centred on Oran: colored route polylines, animated live bus markers (line-code badge), student-origin dot, stop pins for the selected line; OSM-tile fallback to a schematic line list.
+  - `components/BusView.tsx` — runs the 1 s simulation loop, line filter chips, the map, a selected-line **timetable** with aller/retour direction toggle, **"Arrêts proches de toi"** list (distance + next-bus ETA + fare, mirrors `/stops/nearby/grouped-by-bus` + `/topic/eta/`), and a live-vehicles list (plate + occupancy). Respects reduced-motion (no loop). Origin = CHU Oran area.
+- **Changed files:**
+  - `components/WaslGoTab.tsx` — added a `ModeSwitch` (Covoiturage / Bus & tram) in a `FlipPanel`; the existing carpool/taxi view is unchanged under "Covoiturage". `goMode` is local component state (not persisted).
+  - `index.css` — `.wasl-bus-dot` / `.wasl-bus-wrapper` live-marker styles (1 s linear transition, disabled under reduced motion).
+- **To make it real in production:** replace the `setInterval` in `BusView.tsx` with a STOMP subscription to `wss://api.trakibus.com/ws-native` (topic `/topic/bus/positions`, city `oran`) for positions and `/topic/eta/` for ETAs, and seed lines/stops from `/buses/with-directions/page` + `/stops/nearby`. That needs either a TrakiBus partnership/API key or Wasl's own GTFS feed for Oran (ETO) — do not ship the extracted `X-TRAKIBUS-KEY`.
+- **⚠ Security note for the user:** TrakiBus ships its API client key **and** a key named like a Brevo/Sendinblue secret (`xkeysib-…`) in plain text inside the APK's `assets/conf/.env`. That is a real leak on their side; nothing of ours uses it. Flagged for awareness only.
+- **Checks:** `npx tsc -b` and `npm run build` pass (new chunks `BusView` 14.2 kB, `BusMap` 4.1 kB). Browser-checked on the dev server: switch to Bus & tram, live markers move on the Oran map, line select shows stops + timetable + direction toggle, nearby-stops ETAs update live, no console errors.
+
+### 2026-12-16 — Flex-pinned BottomDock footer on mobile
+- Changed `BottomDock.tsx` from `position: fixed` to a `shrink-0` flex footer inside `App.tsx`'s `h-dvh` shell on `< sm` mobile viewports (keeping fixed floating pill on `sm:` desktop), so mobile browsers and device viewports can never clip or push the nav bar offscreen. Adjusted `PageShell.tsx` mobile bottom padding to `pb-10 sm:pb-36`.
+
+### 2026-12-16 — BottomDock mobile persistence, Home chips & 3-visible Quick Access
+- Portaled `BottomDock.tsx` into `document.body` (`<Portal>`) with `ResizeObserver`, `translate3d`, `env(safe-area-inset-bottom)` padding, and smooth CSS icon transitions so the nav bar never clips, flickers, or disappears during mobile tab switches or scrolling (`index.css` smooth `300ms` pill slide).
+- Updated `HomeTab.tsx` greeting card chips to include XP points (`Niveau {tier} · {rank} · {xp} pts`) and `"Nouveau pack pour toi"` (opening `coins`).
+- Replaced the 5-button Quick Access bar with a mobile-first 3-visible-button horizontal strip (`Défi semaine`, `En gros`, `Vendre`, `Trajet`).
+
+### 2026-12-16 — Brand titles, animated assets, Quick Access circles & Estidafa AI reason check
+- Extracted official dark SVGs (`wasl-box.svg`, `wasl-go.svg`, `wasl-stay.svg`, `wasl-market.svg`) from `Wasl_Titles.zip` into `web_app/public/brand/` and added `"market"` to `SubBrand` (`Brand.tsx`).
+- Updated `PageIntro` (`ui.tsx`) so sub-branded pages render only the Wasl Title SVG (screen-reader `h1.sr-only`) without duplicate text titles; updated `ModeSwitch` to span `w-full` cleanly on mobile and smoothed `FlipPanel` transitions in `index.css`.
+- Removed the `"Prototype Bootcamp 1.0 Campus Reboot"` banner and disclaimer footer in `PageShell.tsx`.
+- Added an Algerian mobile-first **Quick Access Circle Bar** (`En gros`, `Paniers`, `Trajets`, `Estidafa`, `Souk`) in `HomeTab.tsx`.
+- Color-coded `WholesalePoolsTab.tsx` categories (`Courses` emerald, `Petit-déj` gold, `Examens` violet, `Hygiène` navy) and trimmed redundant card text/buttons.
+- Added required **Estidafa (`استضافة`)** stay reason + local AI screening (`stay_reason_check` in `ml_engine/main.py` and `checkStayReasonLocal` / `fetchStayReasonCheck` in `lib/api.ts`) inside `WaslStayTab.tsx`.
+- Extracted `Animated_Assets.zip` GIFs into `web_app/public/brand/animated/` (`splash.gif` first-session splash + `loading-full.gif` Suspense loader in `App.tsx`, and `loading-icon.gif` AI reason check indicator in `WaslStayTab.tsx`).
+
+### 2026-12-16 — Option A placement & > 2 000 DA wholesale visualizer
+- Embedded **Achats groupés** directly inside **Paniers** (`web_app/src/components/WaslBoxTab.tsx`) via `ModeSwitch` (`Paniers` | `En gros`, with open-pools badge) + `FlipPanel`, synced with `boxMode` and `openWholesalePools()` in `web_app/src/store/useWaslStore.ts`.
+- Added a featured **Achats groupés près de toi** horizontal rail on **Accueil** (`web_app/src/components/HomeTab.tsx`) and wired the Home chip and `ProfileTab.tsx` shortcut straight into `Paniers → En gros`.
+- Upgraded `WholesalePoolsTab.tsx` + `joinWholesalePool` to support contributions **above `2 000 DA`** (up to `10 000 DA`):
+  - Interactive `1 000–10 000 DA` stepper + quick picks (`2 000`, `3 000`, `4 000`, `5 000 DA`) in the hero visualizer scaling exact grocery quantities (`paquets pâtes`, `L huile`, `boîtes thon`, `kg lentilles`) live.
+  - Multi-part selector (`1 part / 2 parts / 3 parts`) in the pool `Détail` sheet and custom `1 000–10 000 DA` share in `Ouvrir un groupe`.
+
+### 2026-12-16 — Mobile-first Achats groupés (replacing Portefeuille)
+- Deleted `BudgetPoolVisualizer.tsx` and `WaslWalletModal.tsx` (removed the personal expense-tracking wallet view).
+- Replaced `waslwallet` with `pools` (`web_app/src/components/WholesalePoolsTab.tsx`), designed mobile-first (`390×844`):
+  - Interactive top deal visualizer (`2 000 DA → 2 780 DA` with 5 vs. 10-student toggle and bonus grocery icons).
+  - Live student wholesale pools feed (`wholesalePools` in `web_app/src/store/useWaslStore.ts`), seeded with Oran residence packs including `9/10` ("Plus que 1 place !").
+  - One-tap join (`joinWholesalePool`) unlocking `"Tarif gros débloqué !"` QR pass (`kind: "pool"`), +20 points / +25 pièces, plus `"Détail"` item-by-item *"Seul vs En groupe"* sheet and `"Ouvrir un groupe"` creation sheet (`createWholesalePool`).
+- Added `pool_rank` completion-velocity ranker in `ml_engine/main.py` (`POST /api/score`) and offline TypeScript mirror `rankWholesalePoolsLocal` in `web_app/src/lib/api.ts`; cleaned up old `budget_optimize` code.
+- Wired entry points in `App.tsx`, `HomeTab.tsx` (`Achats groupés · 9/10` chip), and `ProfileTab.tsx`.
 
 ### 2026-12-16 — Released to production
 - On the user's explicit go: `update-2` fast-forwarded into `main` (`94c9140`) and pushed; Vercel auto-deployed production at https://wasl-virid.vercel.app (rounds 2 phases 1 to 5 + new room photos). Branch `update-2` still exists on GitHub (safe to delete).

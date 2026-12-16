@@ -5,6 +5,7 @@ import { useWaslStore } from "../store/useWaslStore";
 import { displayFirstName } from "../data/people";
 import { BOX_PHOTOS, stayPhotos } from "../data/photos";
 import { Avatar } from "./AppHeader";
+import { WaslCoinIcon } from "./Brand";
 import { BOX_ART, Illustration, PERK_ART, STAY_ART, type Scene, type Tone } from "./Illustration";
 import { Photo } from "./Photo";
 import { formatDa } from "./ui";
@@ -179,9 +180,10 @@ export function PerkCard({
       <h3 className="mt-3 text-[15px] font-bold leading-snug text-ink">{perk.title}</h3>
       <p className="mt-0.5 text-sm text-muted">{perk.sponsor}</p>
       <div className="mt-1.5 flex items-center justify-between gap-2">
-        <p className="text-sm">
+        <p className="inline-flex items-center gap-1.5 text-sm">
+          <WaslCoinIcon size={15} />
           <span className="font-bold text-ink tabular-nums">{perk.coinCost}</span>
-          <span className="text-muted"> pièces · {perk.stockLeft} restants</span>
+          <span className="text-muted">· {perk.stockLeft} restants</span>
         </p>
         {action}
       </div>
@@ -191,27 +193,28 @@ export function PerkCard({
 
 export function RideCard({ pod, action }: { pod: SafePod; action?: React.ReactNode }) {
   const [from, to] = pod.title.split("->").map((s) => s.trim());
-  const seatsLeft = pod.seatsTotal - pod.seatsFilled;
+  const seatsLeft = Math.max(0, pod.seatsTotal - pod.seatsFilled);
   const startThread = useWaslStore((s) => s.startThread);
   const canMessage = pod.mode !== "minibus";
   const modeLabel = pod.mode === "carpool" ? "Covoiturage" : pod.mode === "minibus" ? "Navette" : "Taxi partagé";
+  const seatsLabel = seatsLeft <= 0 ? "Complet" : `${seatsLeft} ${seatsLeft > 1 ? "places libres" : "place libre"}`;
   return (
     <article className="@container w-card flex items-stretch gap-3 p-3 @sm:gap-4 @sm:p-4">
       {/* The time block stretches to the card's height and widens with the card. */}
-      <div className="flex w-[clamp(3.5rem,18%,5.75rem)] shrink-0 flex-col items-center justify-center self-stretch rounded-xl bg-sand px-1 py-2">
+      <div className="flex w-[clamp(3.5rem,18%,5.5rem)] shrink-0 flex-col items-center justify-center self-stretch rounded-xl bg-sand px-1 py-2">
         <span className="text-base leading-none font-bold tabular-nums text-ink @md:text-xl">{pod.departureTime}</span>
         <span className="mt-1 text-[11px] text-muted @md:text-xs">Auj.</span>
       </div>
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex items-start justify-between gap-2.5">
+          <div className="min-w-0 flex-1">
             <h3 className="truncate text-[15px] font-bold text-ink">
               {from} → {to ?? pod.destinationZone}
             </h3>
-            <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+            <p className="mt-0.5 flex min-w-0 items-center gap-1.5 text-sm text-muted">
               {canMessage && <Avatar name={pod.driverName} size={20} />}
-              <span className="truncate">
-                {pod.driverName} · {modeLabel} · {seatsLeft} {seatsLeft > 1 ? "places" : "place"}
+              <span className="truncate tabular-nums">
+                {pod.driverName} · {modeLabel} · {seatsLabel}
               </span>
               {canMessage && (
                 <button
@@ -228,13 +231,13 @@ export function RideCard({ pod, action }: { pod: SafePod; action?: React.ReactNo
           </div>
           <div className="shrink-0 text-right">
             <div className="text-lg font-bold tabular-nums text-ink">{formatDa(pod.cappedShareDa)}</div>
-            <div className="text-xs text-muted">
-              <span className="line-through">{pod.vtcBaselineDa} DA</span> en solo
+            <div className="text-xs tabular-nums text-muted">
+              <span className="line-through">{formatDa(pod.vtcBaselineDa)}</span> en solo
             </div>
           </div>
         </div>
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex min-w-0 flex-wrap gap-1.5">
             {pod.bnatSafe && (
               <span className="inline-flex items-center gap-1 rounded-full bg-leaf-soft px-2.5 py-1 text-xs font-semibold text-leaf-deep">
                 <ShieldCheck className="h-3 w-3" /> Bnat-Safe
@@ -268,9 +271,10 @@ export function PackCard({ pack, coins, onGet }: { pack: MarketPack; coins: numb
           ))}
         </ul>
         <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <p className="text-sm">
+          <p className="inline-flex items-center gap-1.5 text-sm">
+            <WaslCoinIcon size={15} />
             <span className="font-bold tabular-nums text-ink">{pack.coinCost}</span>
-            <span className="text-muted"> pièces · {pack.stockLeft} restants</span>
+            <span className="text-muted">· {pack.stockLeft} restants</span>
           </p>
           <button type="button" disabled={!canAfford} onClick={onGet} className="w-btn w-btn-gold px-3.5 py-1.5">
             {pack.stockLeft <= 0 ? "Épuisé" : "Obtenir"}

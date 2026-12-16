@@ -409,6 +409,33 @@ body {
   color: var(--color-alert);
 }
 
+/* Live bus marker on the Trajets → Bus map */
+.wasl-bus-wrapper {
+  background: transparent;
+  border: 0;
+}
+
+.wasl-bus-dot {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(20, 20, 20, 0.28);
+  transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .leaflet-marker-pane .wasl-bus-wrapper {
+    transition: transform 1s linear;
+  }
+}
+
 /* ---------- Motion ---------- */
 /* Page change: the new page slides in from the side of the tab you moved towards,
    then its sections rise in one after the other. */
@@ -470,12 +497,13 @@ body {
   animation: w-dot-hop 700ms cubic-bezier(0.34, 1.4, 0.64, 1);
 }
 
-/* Bottom menu: a coloured pill slides under the active tab; its icon pops. */
+/* Bottom menu: a coloured pill slides smoothly under the active tab. */
 .w-dock-indicator {
   transition:
-    transform 450ms cubic-bezier(0.34, 1.3, 0.64, 1),
-    width 450ms cubic-bezier(0.34, 1.3, 0.64, 1),
-    background-color 300ms ease;
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease;
+  will-change: transform, width;
 }
 @keyframes w-pop {
   0% { transform: scale(0.6) rotate(-12deg); }
@@ -493,24 +521,22 @@ body {
   animation: w-label-in 300ms 120ms ease-out both;
 }
 
-/* Mode switch (Guest/Host, Buyer/Seller): the thumb slides, the panel flips around its vertical axis. */
+/* Mode switch (Guest/Host, Buyer/Seller, Paniers/En gros): clean slide-fade transition. */
 .w-switch-thumb {
-  transition: transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 @keyframes w-flip-out {
-  to { transform: perspective(1000px) rotateY(90deg); opacity: 0; }
+  to { transform: translateY(4px); opacity: 0; }
 }
 @keyframes w-flip-in {
-  from { transform: perspective(1000px) rotateY(-90deg); opacity: 0; }
-  to { transform: perspective(1000px) rotateY(0); opacity: 1; }
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 .w-flip-out {
-  transform-origin: 50% 0;
-  animation: w-flip-out 200ms ease-in forwards;
+  animation: w-flip-out 140ms ease-in forwards;
 }
 .w-flip-in {
-  transform-origin: 50% 0;
-  animation: w-flip-in 300ms ease-out;
+  animation: w-flip-in 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

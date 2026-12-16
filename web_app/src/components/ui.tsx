@@ -98,7 +98,7 @@ export function PageIntro({
   children,
 }: {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   brand?: SubBrand;
   /** Small label next to the title, for example "Mode vendeur". */
   tag?: string;
@@ -107,12 +107,19 @@ export function PageIntro({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        {brand && <SubBrandLogo brand={brand} className="mb-3 h-7" />}
-        <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold tracking-tight text-ink">
-          {title}
-          {tag && <span className="rounded-full bg-night px-3 py-1 text-xs font-semibold tracking-normal text-white">{tag}</span>}
-        </h1>
-        <p className="mt-1 max-w-xl text-[15px] text-muted">{subtitle}</p>
+        {brand ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <SubBrandLogo brand={brand} className="h-8 sm:h-9" />
+            <h1 className="sr-only">{title}</h1>
+            {tag && <span className="rounded-full bg-night px-3 py-1 text-xs font-semibold tracking-normal text-white">{tag}</span>}
+          </div>
+        ) : (
+          <h1 className="flex flex-wrap items-center gap-x-3 gap-y-1 text-3xl font-bold tracking-tight text-ink">
+            {title}
+            {tag && <span className="rounded-full bg-night px-3 py-1 text-xs font-semibold tracking-normal text-white">{tag}</span>}
+          </h1>
+        )}
+        {subtitle && <p className="mt-1.5 max-w-xl text-sm text-muted">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -161,7 +168,7 @@ export function ModeSwitch<T extends string>({
         if (e.key === "ArrowRight") { e.preventDefault(); move(index + 1); }
         if (e.key === "ArrowLeft") { e.preventDefault(); move(index - 1); }
       }}
-      className="relative grid w-full max-w-[340px] rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,41,59,0.1)]"
+      className="relative grid w-full rounded-full border border-line bg-white p-1 shadow-[0_2px_10px_rgba(0,41,59,0.08)] sm:w-auto sm:min-w-[340px] sm:max-w-[420px]"
       style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
     >
       <span

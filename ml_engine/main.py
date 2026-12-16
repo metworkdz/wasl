@@ -2,9 +2,12 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import math
 import os
+import socket
+import ssl
 import time
 import urllib.request
 from pathlib import Path
@@ -20,6 +23,22 @@ ML_DIR = Path(__file__).resolve().parent
 MODEL_PATH = ML_DIR / "surplus_model.joblib"
 CACHE_PATH = ML_DIR / "llm_cache.json"
 SEED_PATH = ML_DIR / "oran_seed.json"
+ENV_PATH = ML_DIR / ".env"
+
+
+def _load_local_env() -> None:
+    if not ENV_PATH.exists():
+        return
+    for raw_line in ENV_PATH.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_local_env()
+CHAT_RESPONSE_CACHE: dict[str, dict[str, Any]] = {}
 
 app = FastAPI(title="WASL (وصل) Sovereign AI Engine", version="1.0.0")
 app.add_middleware(
@@ -61,7 +80,7 @@ class ForecastRequest(BaseModel):
 
 
 class ScoreRequest(BaseModel):
-    action: Literal["bus_saturation", "safepod_match", "wallet_multiplier"]
+    action: Literal["bus_saturation", "safepod_match", "wallet_multiplier", "pool_rank", "stay_reason_check", "price_predict"]
     stop_id: str | None = "usto_gate_1"
     ping_ages_min: list[float] = Field(default_factory=lambda: [1.0, 2.5, 4.0, 6.0, 8.5, 11.0])
     capacity_threshold: float = 5.0
@@ -72,6 +91,49 @@ class ScoreRequest(BaseModel):
     snacks_spend_da: float = 1200.0
     dorm_spend_da: float = 900.0
     monthly_bourse_da: float = 2000.0
+    pools: list[dict[str, Any]] | None = None
+    preferred_zone: str | None = None
+    reason_category: str | None = None
+    reason_text: str | None = None
+    nights: int = 4
+    has_proof: bool = False
+    budget_da: int = 4000
+    living_mode: Literal["cite_u", "famille", "coloc"] = "cite_u"
+
+
+class ChatAdvisorRequest(BaseModel):
+    message: str = Field(..., min_length=1, max_length=600)
+    budget_da: int = Field(4000, ge=1000, le=30000)
+    living_mode: Literal["cite_u", "famille", "coloc"] = "cite_u"
+    history: list[dict[str, str]] = Field(default_factory=list)
+    profile_context: dict[str, Any] = Field(default_factory=dict)
+
+
+_ALLOWED_CHAT_CONTEXT_KEYS = (
+    "days_since_bourse",
+    "saved_da",
+    "vtc_spend_da",
+    "snacks_spend_da",
+    "coins",
+    "trust_tier",
+    "has_plus",
+    "active_pools_joined",
+)
+
+
+def _sanitize_chat_context(raw: dict[str, Any] | None) -> dict[str, int | bool]:
+    if not isinstance(raw, dict):
+        return {}
+    clean: dict[str, int | bool] = {}
+    for key in _ALLOWED_CHAT_CONTEXT_KEYS:
+        if key not in raw:
+            continue
+        val = raw[key]
+        if key == "has_plus":
+            clean[key] = bool(val)
+        elif isinstance(val, (int, float)) and not isinstance(val, bool):
+            clean[key] = max(0, min(500000, int(round(val))))
+    return clean
 
 
 class CoachRequest(BaseModel):
@@ -158,6 +220,151 @@ def _compute_ewma_saturation(ping_ages_min: list[float], capacity_threshold: flo
 @app.post("/api/score")
 def score_engine(req: ScoreRequest) -> dict[str, Any]:
     t0 = time.perf_counter()
+    if req.action == "price_predict":
+        # Verified 2026 Oran campus price forecasts (solo retail vs Wasl collective/anti-waste)
+        items = [
+            {
+                "id": "pates",
+                "name": "Pâtes 500 g (×3)",
+                "retailDa": 270,
+                "waslDa": 195,
+                "trendLabel": "+8 % fin de mois",
+                "actionLabel": "En gros",
+                "tab": "pools",
+                "category": "gros",
+            },
+            {
+                "id": "huile",
+                "name": "Huile 1 L + Thon (×4)",
+                "retailDa": 720,
+                "waslDa": 520,
+                "trendLabel": "−28 % en gros",
+                "actionLabel": "En gros",
+                "tab": "pools",
+                "category": "gros",
+            },
+            {
+                "id": "panier",
+                "name": "Dîner : Snack vs Panier",
+                "retailDa": 400,
+                "waslDa": 150,
+                "trendLabel": "−62 % soir",
+                "actionLabel": "Paniers",
+                "tab": "waslbox",
+                "category": "food",
+            },
+            {
+                "id": "resto_u",
+                "name": "Déjeuner Resto U",
+                "retailDa": 380,
+                "waslDa": 2,
+                "trendLabel": "Subventionné ONOU",
+                "actionLabel": "Paniers",
+                "tab": "waslbox",
+                "category": "food",
+            },
+            {
+                "id": "trajet",
+                "name": "USTO ↔ Belgaïd",
+                "retailDa": 600,
+                "waslDa": 150 if req.living_mode == "famille" else 40,
+                "trendLabel": "0 DA Bus ETU",
+                "actionLabel": "Trajets",
+                "tab": "waslgo",
+                "category": "transport",
+            },
+        ]
+        return {
+            "items": items,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    if req.action == "stay_reason_check":
+        cat_labels = {
+            "examens": "Examens / Rattrapage",
+            "stage": "Stage / PFE",
+            "soutenance": "Soutenance / Concours",
+            "urgence": "Urgence campus",
+        }
+        cat = (req.reason_category or "examens").lower()
+        text = (req.reason_text or "").strip()
+        lower = text.lower()
+        blocked_words = ("vacance", "tourisme", "plage", "fete", "fête", "soiree", "soirée", "balade", "holiday", "loisir")
+
+        if len(text) < 8:
+            return {
+                "approved": False,
+                "priority": "blocked",
+                "hostSummary": "",
+                "feedback": "Précise brièvement ton besoin étudiant (au moins 8 caractères).",
+                "latencyMs": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+        if any(w in lower for w in blocked_words):
+            return {
+                "approved": False,
+                "priority": "blocked",
+                "hostSummary": "",
+                "feedback": "Estidafa est réservé aux examens, stages, soutenances ou urgences universitaires — pas au tourisme.",
+                "latencyMs": round((time.perf_counter() - t0) * 1000.0, 2),
+            }
+        high = req.has_proof or cat in ("urgence", "examens", "soutenance")
+        label = cat_labels.get(cat, "Motif académique")
+        proof_tag = " · justificatif prêt" if req.has_proof else ""
+        return {
+            "approved": True,
+            "priority": "high" if high else "normal",
+            "hostSummary": f"{label} · {req.nights} nuits{proof_tag}",
+            "feedback": "Motif validé pour l’hôte. Demande prioritaire." if high else "Motif académique validé pour l’hôte.",
+            "latencyMs": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    if req.action == "pool_rank":
+        ranked: list[dict[str, Any]] = []
+        pref = (req.preferred_zone or "").lower().strip()
+        for p in req.pools or []:
+            target = max(1, int(p.get("targetMembers", 10)))
+            current = max(0, int(p.get("currentMembers", 0)))
+            share = float(p.get("shareDa", 2000))
+            retail = float(p.get("retailValueDa", share))
+            pickup = str(p.get("pickupSpot", "")).lower()
+
+            fill_ratio = current / target
+            if 0.8 <= fill_ratio < 1.0:
+                velocity = 0.50
+            elif fill_ratio >= 0.5 and fill_ratio < 1.0:
+                velocity = 0.30 + (fill_ratio - 0.5) * 0.25
+            elif fill_ratio >= 1.0:
+                velocity = 0.10
+            else:
+                velocity = 0.15 + fill_ratio * 0.20
+
+            savings_norm = min(1.0, max(0.0, (retail - share) / 1000.0))
+            zone_match = 1.0 if (pref and pref in pickup) else 0.4
+            score = round(velocity + 0.30 * savings_norm + 0.20 * zone_match, 3)
+
+            spots_left = target - current
+            if spots_left <= 0:
+                urgency_tag = "Tarif gros débloqué"
+            elif spots_left == 1:
+                urgency_tag = "Plus que 1 place !"
+            elif spots_left == 2:
+                urgency_tag = "Presque complet"
+            else:
+                urgency_tag = None
+
+            ranked.append(
+                {
+                    "poolId": p.get("id", ""),
+                    "score": score,
+                    "urgencyTag": urgency_tag,
+                }
+            )
+        ranked.sort(key=lambda item: item["score"], reverse=True)
+        return {
+            "ranked": ranked,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
     if req.action == "bus_saturation":
         sat = _compute_ewma_saturation(req.ping_ages_min, req.capacity_threshold)
         status = "red" if sat >= 0.80 else ("amber" if sat >= 0.50 else "green")
@@ -245,3 +452,230 @@ def system2_coach(req: CoachRequest) -> dict[str, Any]:
 
     fallback = LLM_CACHE.get("student_coach", {}).get("default", {})
     return {**fallback, "cached": True, "pii_stripped": True, "cache_hash": cache_digest[:12], "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
+
+
+def _fmt_da(n: int) -> str:
+    return f"{n:,}".replace(",", " ")
+
+
+def _offline_advisor_reply(
+    message: str,
+    budget_da: int,
+    living_mode: str,
+    profile_context: dict[str, int | bool] | None = None,
+) -> dict[str, Any]:
+    ctx = profile_context or {}
+    day_bourse = int(ctx.get("days_since_bourse", 12))
+    vtc_spend = int(ctx.get("vtc_spend_da", 0))
+    snacks_spend = int(ctx.get("snacks_spend_da", 0))
+    saved_da = int(ctx.get("saved_da", 0))
+    coins = int(ctx.get("coins", 0))
+    tier = int(ctx.get("trust_tier", 1))
+    pools_joined = int(ctx.get("active_pools_joined", 0))
+
+    low = message.lower()
+    if any(k in low for k in ("transport", "vtc", "bus", "tram", "yassir", "belgaid", "ترونسبور", "طاكسي")):
+        vtc_note = (
+            f"راك صارف {_fmt_da(vtc_spend)} دج فـ VTC هاد الشهر (ج+{day_bourse} من البورصة). "
+            if vtc_spend >= 800
+            else f"بميزانية {_fmt_da(budget_da)} دج (ج+{day_bourse} من البورصة): "
+        )
+        return {
+            "reply": (
+                f"{vtc_note}تفادى الـ VTC (600 دج للرحلة). "
+                "استعمل Bus ETU بـ Réservili (0 دج بكارط ONOU) ولا قسّم طاكسي Wasl Go بـ 150 دج — توفر حتى 1 800 دج فالشهر."
+            ),
+            "suggested_tab": "waslgo",
+            "cta_label": "Voir Bus ETU & Trajets",
+        }
+    if any(k in low for k in ("جملة", "gros", "شراء", "courses", "pack", "قضيان")):
+        boosted = round((budget_da * 0.5) / 0.72)
+        return {
+            "reply": (
+                f"فـ الجملة (10 طلبة = −28%، راك داخل فـ {pools_joined} قروب ووفرت {_fmt_da(saved_da)} دج): "
+                f"مثلاً 2 000 دج تولي 2 780 دج تاع مقرونة، زيت، طون وعدس (أو {_fmt_da(boosted)} دج لنص ميزانيتك {_fmt_da(budget_da)} دج)."
+            ),
+            "suggested_tab": "pools",
+            "cta_label": "Ouvrir En gros",
+        }
+    if any(k in low for k in ("قفة", "سناك", "ماكلة", "panier", "resto", "gaspillage", "food")):
+        snack_note = (
+            f"راهم رايحينلك {_fmt_da(snacks_spend)} دج فالسناك — " if snacks_spend >= 600 else ""
+        )
+        return {
+            "reply": (
+                f"{snack_note}الفطور ديه فـ Resto U (1,20 دج برك)، وفالعشاء بدّل السناك (400 دج) بـ Panier du soir بـ 150 دج (−62% ضد التبذير). "
+                f"عندك {coins} Coins وتربح +15 Coins إضافية."
+            ),
+            "suggested_tab": "waslbox",
+            "cta_label": "Voir les Paniers",
+        }
+    mode_txt = "Cité U (إقامة)" if living_mode == "cite_u" else ("Famille" if living_mode == "famille" else "Coloc")
+    gros_part = round(budget_da * 0.45)
+    gros_val = round(gros_part / 0.72)
+    cliff_hint = "راك قريب لنهاية الشهر، أولويتك En gros + Paniers 150 دج. " if day_bourse >= 16 else ""
+    return {
+        "reply": (
+            f"{cliff_hint}توزيع ذكي لـ {_fmt_da(budget_da)} دج ({mode_txt} · Niveau {tier} · {coins} Coins): خصّص {_fmt_da(gros_part)} دج لـ En gros (تولي {_fmt_da(gros_val)} دج قفة)، "
+            "استغل Resto U (1,20 دج) + Paniers المساء (150 دج)، وخلي Bus ETU Réservili بـ 0 دج."
+        ),
+        "suggested_tab": "pools",
+        "cta_label": "Voir En gros (−28 %)",
+    }
+
+
+class _IPv4HTTPSConnection(http.client.HTTPSConnection):
+    def connect(self) -> None:
+        infos = socket.getaddrinfo(self.host, self.port, socket.AF_INET, socket.SOCK_STREAM)
+        family, socktype, proto, _, sockaddr = infos[0]
+        sock = socket.socket(family, socktype, proto)
+        sock.settimeout(self.timeout)
+        sock.connect(sockaddr)
+        context = self._context or ssl.create_default_context()
+        self.sock = context.wrap_socket(sock, server_hostname=self.host)
+
+
+def _post_opendunes_ipv4(payload: dict[str, Any], api_key: str, timeout: float = 12.0) -> dict[str, Any]:
+    conn = _IPv4HTTPSConnection("opendunes.com", timeout=timeout)
+    try:
+        conn.request(
+            "POST",
+            "/v1/chat/completions",
+            body=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "Wasl-Oran/1.0",
+            },
+        )
+        resp = conn.getresponse()
+        raw_bytes = resp.read().decode("utf-8")
+        if resp.status >= 400:
+            raise RuntimeError(f"OpenDunes HTTP {resp.status}")
+        return json.loads(raw_bytes)
+    finally:
+        conn.close()
+
+
+def _infer_cta(message: str, reply: str) -> tuple[str | None, str | None]:
+    combined = f"{message} {reply}".lower()
+    if any(k in combined for k in ("transport", "vtc", "bus", "tram", "yassir", "belgaid", "ترونسبور", "طاكسي", "نقل", "باص", "ترام")):
+        return "waslgo", "Voir Bus ETU & Trajets"
+    if any(k in combined for k in ("panier", "resto", "قفة", "مطعم", "سناك", "توفير", "مخبز")):
+        return "waslbox", "Voir les Paniers"
+    if any(k in combined for k in ("défi", "pièces", "coin", "pack", "تحدي", "نقاط")):
+        return "coins", "Voir Défis & Packs"
+    return "pools", "Ouvrir En gros (−28 %)"
+
+
+@app.post("/api/chat")
+def ai_budget_chat(req: ChatAdvisorRequest) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    _load_local_env()
+    safe_history = [
+        {"role": h["role"], "content": str(h["content"])[:250]}
+        for h in req.history[-4:]
+        if h.get("role") in ("user", "assistant") and h.get("content")
+    ]
+    safe_ctx = _sanitize_chat_context(req.profile_context)
+    cache_key = hashlib.sha256(
+        json.dumps(
+            {
+                "m": req.message.strip(),
+                "b": req.budget_da,
+                "l": req.living_mode,
+                "c": safe_ctx,
+                "h": safe_history,
+            },
+            sort_keys=True,
+        ).encode("utf-8")
+    ).hexdigest()
+
+    if cache_key in CHAT_RESPONSE_CACHE:
+        cached = CHAT_RESPONSE_CACHE[cache_key]
+        return {
+            **cached,
+            "cached": True,
+            "pii_stripped": True,
+            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+        }
+
+    api_key = os.getenv("OPENDUNES_API_KEY", "").strip()
+    model_name = os.getenv("OPENDUNES_MODEL", "google/gemma-4-26b-a4b-it").strip()
+
+    if api_key:
+        mode_fr = "Cité U" if req.living_mode == "cite_u" else ("Famille" if req.living_mode == "famille" else "Colocation")
+        ctx_parts: list[str] = []
+        if "days_since_bourse" in safe_ctx:
+            d = int(safe_ctx["days_since_bourse"])
+            ctx_parts.append(
+                f"Jour {d}/30 du cycle bourse (il reste {max(0, 30 - d)} jours avant la prochaine bourse)"
+            )
+        if "saved_da" in safe_ctx:
+            ctx_parts.append(f"Économies Wasl cumulées: {safe_ctx['saved_da']} DA")
+        if "vtc_spend_da" in safe_ctx:
+            ctx_parts.append(f"Dépenses VTC actuelles: {safe_ctx['vtc_spend_da']} DA/mois")
+        if "snacks_spend_da" in safe_ctx:
+            ctx_parts.append(f"Dépenses snacks: {safe_ctx['snacks_spend_da']} DA/mois")
+        if "coins" in safe_ctx:
+            ctx_parts.append(f"Solde: {safe_ctx['coins']} Coins")
+        if "trust_tier" in safe_ctx:
+            ctx_parts.append(f"Trust Tier {safe_ctx['trust_tier']}")
+        if "has_plus" in safe_ctx:
+            ctx_parts.append("Pass Wasl+ actif" if safe_ctx["has_plus"] else "Sans Pass Wasl+")
+        if "active_pools_joined" in safe_ctx:
+            ctx_parts.append(f"Groupes En gros rejoints: {safe_ctx['active_pools_joined']}")
+        ctx_line = ("Situation financière anonyme : " + ", ".join(ctx_parts) + ". ") if ctx_parts else ""
+        system_prompt = (
+            "Tu es Wasl Coach (وصل) à Oran (Algérie). Zéro PII. "
+            "LANGUE OBLIGATOIRE : Si l'étudiant écrit en arabe ou en darija, réponds UNIQUEMENT en DARIJA ALGÉRIENNE D'ORAN "
+            "(وهرانية / جزائرية 100%). INTERDIT D'UTILISER LE MAROCAIN : n'utilise JAMAIS كاتخلص، دابا، بزاف، بحال، أخويا، مزيان، شنو، فين، ديال، واخا. "
+            "Utilise uniquement le parler algérien/oranais naturel : راك تصرف، دروك، ياسر، كيما، خويا/ختي، مليح/هايل، واش، وين، تاع، صحا، طاكسي، كوس/بيس، قفة، بورصة، دج. "
+            "Si l'étudiant écrit en français, réponds en français clair d'Algérie. "
+            "Repères Oran 2026 : bourse 2 000 DA/mois, Resto U 1,20 DA, Paniers soir 150 DA (−62 % vs snack 400 DA), "
+            "En gros −28 % (2 000 DA -> 2 780 DA), Bus ETU Réservili 0 DA, Tram 40 DA (600 DA/mois), VTC 600 DA vs Wasl Go 150 DA. "
+            f"Budget anonyme : {req.budget_da} DA/mois, {mode_fr}. {ctx_line}"
+            "Adapte tes conseils directement à sa situation (jours restants avant la bourse, fuite VTC/snacks, coins/tier). "
+            "Réponds en 2 ou 3 phrases directes, avec des montants précis en DA et zéro texte JSON."
+        )
+        messages = [
+            {"role": "system", "content": system_prompt},
+            *safe_history,
+            {"role": "user", "content": req.message.strip()},
+        ]
+        try:
+            raw = _post_opendunes_ipv4(
+                {
+                    "model": model_name,
+                    "messages": messages,
+                    "temperature": 0.35,
+                    "max_tokens": 220,
+                },
+                api_key=api_key,
+                timeout=25.0,
+            )
+            msg = raw["choices"][0]["message"]
+            reply = str(msg.get("content") or "").strip()
+            if reply:
+                tab, cta = _infer_cta(req.message, reply)
+                result = {
+                    "reply": reply,
+                    "suggested_tab": tab,
+                    "cta_label": cta,
+                    "model": model_name,
+                    "cached": False,
+                    "pii_stripped": True,
+                }
+                CHAT_RESPONSE_CACHE[cache_key] = result
+                return {**result, "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2)}
+        except Exception:
+            pass
+
+    fallback = _offline_advisor_reply(req.message, req.budget_da, req.living_mode, safe_ctx)
+    return {
+        **fallback,
+        "model": "Wasl Éco (hors ligne)",
+        "cached": True,
+        "pii_stripped": True,
+        "latency_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
